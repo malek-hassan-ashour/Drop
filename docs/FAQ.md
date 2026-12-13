@@ -59,9 +59,9 @@ Yes. DROP includes a Media3 (`ExoPlayer`) video player with full-screen gestures
 ## Updates & Security
 
 ### How do in-app updates work?
-DROP checks [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest) directly. When a newer `versionCode` or version tag is published, DROP downloads the release APK and verifies its **SHA-256** checksum and package signing certificate before requesting Android installation.
+DROP checks [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases/latest) directly. When a newer `versionCode` or version tag is published, DROP downloads the release APK and verifies its **SHA-256** checksum and package signing certificate before requesting Android installation.
 
 ### Where can I report a bug or request a feature?
-- Open an issue using the [GitHub Issue Templates](https://github.com/malekhassan384-ship-it/Drop-Downloader-/issues/new/choose).
+- Open an issue using the [GitHub Issue Templates](https://github.com/malekhassan384-ship-it/Drop/issues/new/choose).
 - Join the [Telegram Channel](https://t.me/Sphin_88).
 - Contact the developer at `malekhassan384@gmail.com`.

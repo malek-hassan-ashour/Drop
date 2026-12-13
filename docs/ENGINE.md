@@ -37,7 +37,7 @@ DROP Downloader embeds a complete on-device media extraction and post-processing
 - **Fix:** Free space in your download/temp directory and test using standard format settings before customizing flags.
 
 ### 4. Reporting Engine Issues
-When opening a [Download Engine Issue](https://github.com/malekhassan384-ship-it/Drop-Downloader-/issues/new?template=download_engine_issue.yml), always include:
+When opening a [Download Engine Issue](https://github.com/malekhassan384-ship-it/Drop/issues/new?template=download_engine_issue.yml), always include:
 - DROP Downloader version (`v1.1.1` or current) and Android version
 - Installed engine (`yt-dlp`) version shown in settings
 - Exact copied error log from DROP *(remove any personal cookies or auth tokens first)*

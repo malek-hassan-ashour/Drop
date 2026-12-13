@@ -7,13 +7,13 @@
 **تطبيق حديث وسريع لتنزيل الفيديو والصوتيات على أندرويد**
 
 [![Version](https://img.shields.io/badge/Version-v1.1.1-BDF51B?style=flat&labelColor=151813)](../CHANGELOG.md)
-[![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop-Downloader-?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest)
-[![Android CI](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop/releases/latest)
+[![Android CI](https://github.com/malekhassan384-ship-it/Drop/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop/actions/workflows/android.yml)
 [![Platform](https://img.shields.io/badge/Android-7.0%20--%2016%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#التوافق)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-151813?style=flat)](../LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-@Sphin__88-26A5E4?style=flat&logo=telegram&logoColor=white)](https://t.me/Sphin_88)
 
-[English](../README.md) &nbsp;|&nbsp; [العربية](README-ar.md) &nbsp;|&nbsp; [الموقع الرسمي](https://drop-website-one.vercel.app/) &nbsp;|&nbsp; [الإصدارات](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases)
+[English](../README.md) &nbsp;|&nbsp; [العربية](README-ar.md) &nbsp;|&nbsp; [الموقع الرسمي](https://drop-website-one.vercel.app/) &nbsp;|&nbsp; [الإصدارات](https://github.com/malekhassan384-ship-it/Drop/releases)
 
 </div>
 
@@ -28,8 +28,8 @@
 | القناة | الرابط | ملاحظات |
 | --- | --- | --- |
 | **الموقع الرسمي** | [drop-website-one.vercel.app](https://drop-website-one.vercel.app/) | البوابة الرسمية للتطبيق |
-| **أحدث إصدار على GitHub** | [Latest Release](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest) | ملف APK موقّع + بصمة `.sha256` عند نشر الوسم |
-| **جميع الإصدارات** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases) | سجل الإصدارات وملاحظات التحديث |
+| **أحدث إصدار على GitHub** | [Latest Release](https://github.com/malekhassan384-ship-it/Drop/releases/latest) | ملف APK موقّع + بصمة `.sha256` عند نشر الوسم |
+| **جميع الإصدارات** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases) | سجل الإصدارات وملاحظات التحديث |
 | **معرّف الحزمة والإصدار** | `com.malek.dropdownloader` | الإصدار الحالي في الكود: **`v1.1.1`** (`versionCode: 200000160`) |
 
 ## المميزات الرئيسية
@@ -41,7 +41,7 @@
   - **مشغّل الصوت**: تشغيل بالخلفية عبر `AudioPlaybackService` (`MediaSessionService`) مع شريط مصغّر وإشعارات التحكم بالوسائط.
 - **تحويل الصوت والبيانات الوصفية**: استخراج الصوت (`MP3`, `M4A`, `Opus`, `FLAC`) وتضمين الصور المصغّرة والترجمات والفصول وSponsorBlock، مع دعم قوالب الأوامر المخصصة.
 - **تحديث يومي لمحرك التنزيل**: تحديث تلقائي يومي في الخلفية لمحرك `yt-dlp` عبر `EngineDailyUpdateWorker` مع إمكانية التحديث اليدوي من الإعدادات.
-- **تحقق آمن من تحديثات التطبيق**: فحص [إصدارات GitHub الرسمية](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases) داخل التطبيق مع التحقق من SHA-256 وتوقيع الحزمة قبل التثبيت.
+- **تحقق آمن من تحديثات التطبيق**: فحص [إصدارات GitHub الرسمية](https://github.com/malekhassan384-ship-it/Drop/releases) داخل التطبيق مع التحقق من SHA-256 وتوقيع الحزمة قبل التثبيت.
 
 ## التوافق
 
@@ -60,7 +60,7 @@
 ## الروابط الرسمية والدعم
 
 - **المطور**: Malek Hassan Ashour — [GitHub](https://github.com/malekhassan384-ship-it)
-- **المستودع الرسمي**: [Drop-Downloader-](https://github.com/malekhassan384-ship-it/Drop-Downloader-)
+- **المستودع الرسمي**: [Drop-Downloader-](https://github.com/malekhassan384-ship-it/Drop)
 - **الموقع الرسمي**: [drop-website-one.vercel.app](https://drop-website-one.vercel.app/)
 - **قناة Telegram**: [t.me/Sphin_88](https://t.me/Sphin_88)
 - **البريد الإلكتروني للدعم الفني**: [malekhassan384@gmail.com](mailto:malekhassan384@gmail.com)

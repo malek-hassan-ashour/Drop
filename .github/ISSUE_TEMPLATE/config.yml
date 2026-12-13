@@ -4,7 +4,7 @@ contact_links:
     url: https://drop-website-one.vercel.app/
     about: Visit the official DROP Downloader portal for downloads and release links
   - name: FAQ & Troubleshooting Docs
-    url: https://github.com/malekhassan384-ship-it/Drop-Downloader-/blob/main/docs/FAQ.md
+    url: https://github.com/malekhassan384-ship-it/Drop/blob/main/docs/FAQ.md
     about: Check common answers for downloads, scheduling, engine updates, and playback
   - name: Telegram Community Channel
     url: https://t.me/Sphin_88

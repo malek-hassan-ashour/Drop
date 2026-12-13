@@ -20,7 +20,7 @@ We will acknowledge receipt and investigate verified security reports promptly b
 
 Official release APKs are built and signed via [`.github/workflows/release.yml`](.github/workflows/release.yml) and distributed exclusively through:
 
-- [Official GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases)
+- [Official GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases)
 - [Official DROP Website](https://drop-website-one.vercel.app/)
 
 Before installing an APK manually, always verify its `.sha256` checksum as documented in [docs/INSTALLATION.md](docs/INSTALLATION.md). The in-app updater also validates APK signatures and SHA-256 digests automatically prior to installation.

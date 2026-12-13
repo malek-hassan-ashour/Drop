@@ -6,7 +6,7 @@ This guide explains how to install **DROP Downloader** (`com.malek.dropdownloade
 
 ## Option 1: Install the Release APK (Recommended)
 
-1. Open the [Official Website](https://drop-website-one.vercel.app/) or [GitHub Releases (Latest)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest).
+1. Open the [Official Website](https://drop-website-one.vercel.app/) or [GitHub Releases (Latest)](https://github.com/malekhassan384-ship-it/Drop/releases/latest).
 2. Download the signed release APK (`Drop-Downloader-<tag>-universal-release.apk`) and its matching checksum file (`Drop-Downloader-<tag>-universal-release.apk.sha256`) if present.
 3. *(Recommended)* Verify the SHA-256 checksum before installing (see below).
 4. Tap the APK file on your Android device. If Android prompts you to allow **Install unknown apps** for your browser or file manager, grant permission for that app.
@@ -30,7 +30,7 @@ Get-FileHash .\Drop-Downloader-v1.1.1-universal-release.apk -Algorithm SHA256
 
 Compare the printed hash with the value inside the `.sha256` file or the release notes on GitHub.
 
-> **In-App Updates:** When updating from an already-installed official DROP build, the built-in updater checks `https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest` and automatically verifies both the SHA-256 digest (when published) and the APK signing certificate against the installed package signature.
+> **In-App Updates:** When updating from an already-installed official DROP build, the built-in updater checks `https://api.github.com/repos/malekhassan384-ship-it/Drop/releases/latest` and automatically verifies both the SHA-256 digest (when published) and the APK signing certificate against the installed package signature.
 
 ---
 
@@ -59,7 +59,7 @@ DROP requests only the permissions needed for local downloads and playback:
 
 ```bash
 # Clone the official repository
-git clone https://github.com/malekhassan384-ship-it/Drop-Downloader-.git
+git clone https://github.com/malekhassan384-ship-it/Drop.git
 cd Drop-Downloader-
 
 # Run local unit tests

@@ -21,7 +21,7 @@ and version tags follow [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 #### Changed
 - **Automatic Daily Engine Updates**: Scheduled daily background `yt-dlp` updates via `EngineDailyUpdateWorker` by default.
 - **Android 7.0 – 16 Compatibility**: Configured `minSdk 24`, `compileSdk 36`, and `targetSdk 36` with refined high-contrast Lemon-Lime and Black & Lime Material 3 surfaces and typography.
-- **Complete Repository Migration & Cleanup**: Migrated all GitHub links, release endpoints, official website integration (`https://drop-website-one.vercel.app/`), and support metadata to `malekhassan384-ship-it/Drop-Downloader-`.
+- **Complete Repository Migration & Cleanup**: Migrated all GitHub links, release endpoints, official website integration (`https://drop-website-one.vercel.app/`), and support metadata to `malekhassan384-ship-it/Drop`.
 
 #### Fixed
 - Diagnosed and improved YouTube extraction/download reliability and deferred startup engine warm-up stability (`App.ensureEngineInitializedBlocking()`).
@@ -385,32 +385,32 @@ The entries below preserve the upstream open-source changelog prior to DROP Down
 
 - Playlist results are limited to 200 videos
 
-[1.7.3]: https://github.com/JunkFood02/Seal/releases/tag/v1.7.3
+[1.7.3]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.7.3
 
-[1.8.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.8.0
+[1.8.0]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.8.0
 
-[1.8.1]: https://github.com/JunkFood02/Seal/releases/tag/v1.8.1
+[1.8.1]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.8.1
 
-[1.8.2]: https://github.com/JunkFood02/Seal/releases/tag/v1.8.2
+[1.8.2]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.8.2
 
-[1.9.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.9.0
+[1.9.0]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.9.0
 
-[1.9.1]: https://github.com/JunkFood02/Seal/releases/tag/v1.9.1
+[1.9.1]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.9.1
 
-[1.9.2]: https://github.com/JunkFood02/Seal/releases/tag/v1.9.2
+[1.9.2]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.9.2
 
-[1.10.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.10.0
+[1.10.0]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.10.0
 
-[1.11.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.11.0
+[1.11.0]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.11.0
 
-[1.11.1]: https://github.com/JunkFood02/Seal/releases/tag/v1.11.1
+[1.11.1]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.11.1
 
-[1.11.2]: https://github.com/JunkFood02/Seal/releases/tag/v1.11.2
+[1.11.2]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.11.2
 
-[1.11.3]: https://github.com/JunkFood02/Seal/releases/tag/v1.11.3
+[1.11.3]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.11.3
 
-[1.12.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.12.0
+[1.12.0]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.12.0
 
-[1.12.1]: https://github.com/JunkFood02/Seal/releases/tag/v1.12.1
+[1.12.1]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.12.1
 
-[1.13.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.13.0
+[1.13.0]: https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.13.0

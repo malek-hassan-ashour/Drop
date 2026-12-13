@@ -76,7 +76,7 @@ class AutoUpdateSystemTests {
             name = "Drop-Downloader-$version-universal-release.apk",
             size = 24_500_000,
             browserDownloadUrl =
-                "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/$version/Drop-Downloader-$version-universal-release.apk",
+                "https://github.com/malekhassan384-ship-it/Drop/releases/download/$version/Drop-Downloader-$version-universal-release.apk",
         )
 
     @Test
@@ -88,11 +88,11 @@ class AutoUpdateSystemTests {
         assertEquals("v1.1.1", UpdateUtil.formatDisplayVersion("v1.1.1"))
         assertEquals("v1.1.1", UpdateUtil.formatDisplayVersion("V1.1.1"))
         assertEquals(
-            "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest",
+            "https://api.github.com/repos/malekhassan384-ship-it/Drop/releases/latest",
             DropLinks.LATEST_RELEASE_API_URL,
         )
         assertEquals(
-            "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases",
+            "https://api.github.com/repos/malekhassan384-ship-it/Drop/releases",
             DropLinks.RELEASES_API_URL,
         )
         assertEquals("https://drop-website-one.vercel.app/", DropLinks.OFFICIAL_WEBSITE_URL)
@@ -133,7 +133,7 @@ class AutoUpdateSystemTests {
                 {
                   "name": "Drop-Downloader-v1.0.3-universal-release.apk",
                   "size": 25120000,
-                  "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.0.3/Drop-Downloader-v1.0.3-universal-release.apk"
+                  "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop/releases/download/v1.0.3/Drop-Downloader-v1.0.3-universal-release.apk"
                 }
               ]
             }
@@ -166,7 +166,7 @@ class AutoUpdateSystemTests {
                 {
                   "name": "Drop-Downloader-v1.0.2-universal-release.apk",
                   "size": 24500000,
-                  "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.0.2/Drop-Downloader-v1.0.2-universal-release.apk"
+                  "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop/releases/download/v1.0.2/Drop-Downloader-v1.0.2-universal-release.apk"
                 }
               ]
             }
@@ -542,7 +542,7 @@ class AutoUpdateSystemTests {
                   {
                     "name": "Drop-Downloader-v1.0.9-universal-release.apk",
                     "size": 24000000,
-                    "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.0.9/Drop-Downloader-v1.0.9-universal-release.apk"
+                    "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop/releases/download/v1.0.9/Drop-Downloader-v1.0.9-universal-release.apk"
                   }
                 ]
               }
@@ -565,7 +565,7 @@ class AutoUpdateSystemTests {
             Release(
                 tagName = "v1.2.0",
                 name = "DROP v1.2.0",
-                htmlUrl = "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/tag/v1.2.0",
+                htmlUrl = "https://github.com/malekhassan384-ship-it/Drop/releases/tag/v1.2.0",
                 body = "New release",
                 assets = listOf(validApkAsset("v1.2.0")),
             )
@@ -579,7 +579,7 @@ class AutoUpdateSystemTests {
         val restoredAssets = store.load()?.toRelease()?.assets
         assertNotNull(restoredAssets)
         assertEquals(
-            "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.2.0/Drop-Downloader-v1.2.0-universal-release.apk",
+            "https://github.com/malekhassan384-ship-it/Drop/releases/download/v1.2.0/Drop-Downloader-v1.2.0-universal-release.apk",
             UpdateUtil.selectCompatibleApkAsset(restoredAssets, listOf("arm64-v8a"))
                 ?.browserDownloadUrl,
         )

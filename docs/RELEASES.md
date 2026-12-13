@@ -7,11 +7,11 @@ This document describes how official **DROP Downloader** releases are structured
 ## Official Release Channels
 
 - **Official Website:** [https://drop-website-one.vercel.app/](https://drop-website-one.vercel.app/)
-- **Latest Release Page:** [https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest)
-- **All Releases Archive:** [https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases)
+- **Latest Release Page:** [https://github.com/malekhassan384-ship-it/Drop/releases/latest](https://github.com/malekhassan384-ship-it/Drop/releases/latest)
+- **All Releases Archive:** [https://github.com/malekhassan384-ship-it/Drop/releases](https://github.com/malekhassan384-ship-it/Drop/releases)
 - **GitHub Releases API (used by DROP in-app updater):**
-  - `https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest`
-  - `https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases`
+  - `https://api.github.com/repos/malekhassan384-ship-it/Drop/releases/latest`
+  - `https://api.github.com/repos/malekhassan384-ship-it/Drop/releases`
 
 ---
 

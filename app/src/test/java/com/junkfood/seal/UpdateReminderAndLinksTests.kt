@@ -105,29 +105,29 @@ class UpdateReminderAndLinksTests {
     fun officialLinksAndSafeIntentHelpers_matchDropIdentity() {
         assertEquals("https://drop-website-one.vercel.app/", DropLinks.OFFICIAL_WEBSITE_URL)
         assertEquals("https://github.com/malekhassan384-ship-it", DropLinks.DEVELOPER_GITHUB)
-        assertEquals("Drop-Downloader-", DropLinks.GITHUB_REPO)
+        assertEquals("Drop", DropLinks.GITHUB_REPO)
         assertEquals(
-            "https://github.com/malekhassan384-ship-it/Drop-Downloader-",
+            "https://github.com/malekhassan384-ship-it/Drop",
             DropLinks.REPOSITORY_URL,
         )
         assertEquals(
-            "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases",
+            "https://github.com/malekhassan384-ship-it/Drop/releases",
             DropLinks.RELEASES_URL,
         )
         assertEquals(
-            "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest",
+            "https://github.com/malekhassan384-ship-it/Drop/releases/latest",
             DropLinks.LATEST_RELEASE_URL,
         )
         assertEquals(
-            "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest",
+            "https://api.github.com/repos/malekhassan384-ship-it/Drop/releases/latest",
             DropLinks.LATEST_RELEASE_API_URL,
         )
         assertEquals(
-            "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases",
+            "https://api.github.com/repos/malekhassan384-ship-it/Drop/releases",
             DropLinks.RELEASES_API_URL,
         )
         assertEquals(
-            "https://github.com/malekhassan384-ship-it/Drop-Downloader-/issues",
+            "https://github.com/malekhassan384-ship-it/Drop/issues",
             DropLinks.ISSUES_URL,
         )
         assertEquals("https://t.me/Sphin_88", DropLinks.TELEGRAM_URL)

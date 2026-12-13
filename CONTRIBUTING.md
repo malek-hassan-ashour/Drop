@@ -2,7 +2,7 @@
 
 Welcome! **DROP Downloader** (`com.malek.dropdownloader`) is a native Kotlin & Jetpack Compose Android application built around [yt-dlp](https://github.com/yt-dlp/yt-dlp), [youtubedl-android](https://github.com/yausername/youtubedl-android), `FFmpeg`, `aria2c`, and **AndroidX Media3**.
 
-Before opening an issue, please search existing issues first. If no duplicate exists, [open an issue](https://github.com/malekhassan384-ship-it/Drop-Downloader-/issues/new/choose) using the repository templates.
+Before opening an issue, please search existing issues first. If no duplicate exists, [open an issue](https://github.com/malekhassan384-ship-it/Drop/issues/new/choose) using the repository templates.
 
 For announcements and support, follow the official [Telegram channel](https://t.me/Sphin_88), visit [drop-website-one.vercel.app](https://drop-website-one.vercel.app/), or email [malekhassan384@gmail.com](mailto:malekhassan384@gmail.com).
 
@@ -30,7 +30,7 @@ DROP Downloader focuses on reliable media downloading, local background scheduli
 
 ## Pull Requests
 
-1. Fork [Drop-Downloader-](https://github.com/malekhassan384-ship-it/Drop-Downloader-).
+1. Fork [Drop-Downloader-](https://github.com/malekhassan384-ship-it/Drop).
 2. Create a focused branch describing your fix or improvement.
 3. Keep changes scoped and preserve existing core download engine and release-signing behavior unless specifically intended.
 4. Run local tests and debug build verification before submitting:

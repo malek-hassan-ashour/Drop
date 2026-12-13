@@ -7,13 +7,13 @@
 **Fast, clean, and reliable video & audio downloader for Android**
 
 [![Version](https://img.shields.io/badge/Version-v1.1.1-BDF51B?style=flat&labelColor=151813)](CHANGELOG.md)
-[![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop-Downloader-?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest)
-[![Android CI](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop/releases/latest)
+[![Android CI](https://github.com/malekhassan384-ship-it/Drop/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop/actions/workflows/android.yml)
 [![Platform](https://img.shields.io/badge/Android-7.0%20--%2016%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#compatibility)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-151813?style=flat)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-@Sphin__88-26A5E4?style=flat&logo=telegram&logoColor=white)](https://t.me/Sphin_88)
 
-[English](README.md) &nbsp;|&nbsp; [العربية](translations/README-ar.md) &nbsp;|&nbsp; [Official Website](https://drop-website-one.vercel.app/) &nbsp;|&nbsp; [Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases)
+[English](README.md) &nbsp;|&nbsp; [العربية](translations/README-ar.md) &nbsp;|&nbsp; [Official Website](https://drop-website-one.vercel.app/) &nbsp;|&nbsp; [Releases](https://github.com/malekhassan384-ship-it/Drop/releases)
 
 </div>
 
@@ -59,8 +59,8 @@ Visit the official DROP Downloader website to discover the application, explore 
 | Channel | Link | Notes |
 | --- | --- | --- |
 | **Official Website** | [drop-website-one.vercel.app](https://drop-website-one.vercel.app/) | Official web portal & release entry point |
-| **Latest GitHub Release** | [Releases / Latest](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest) | Signed release APK + `.sha256` checksum (once tagged) |
-| **All Releases & Pre-releases** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases) | Full release archive and release notes |
+| **Latest GitHub Release** | [Releases / Latest](https://github.com/malekhassan384-ship-it/Drop/releases/latest) | Signed release APK + `.sha256` checksum (once tagged) |
+| **All Releases & Pre-releases** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases) | Full release archive and release notes |
 | **Package ID / Version** | `com.malek.dropdownloader` | Current source version: **`v1.1.1`** (`versionCode: 200000160`) |
 
 > **Release Asset Format:** Tagged releases built via [`.github/workflows/release.yml`](.github/workflows/release.yml) attach a signed `Drop-Downloader-<tag>-universal-release.apk` and its matching `.sha256` verification file. See [docs/RELEASES.md](docs/RELEASES.md) for verification details.
@@ -115,7 +115,7 @@ For architecture details, troubleshooting tips, and initialization behavior, rea
 
 ## Installation
 
-1. Download the signed release APK (`Drop-Downloader-<tag>-universal-release.apk`) from [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest) or via [drop-website-one.vercel.app](https://drop-website-one.vercel.app/).
+1. Download the signed release APK (`Drop-Downloader-<tag>-universal-release.apk`) from [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases/latest) or via [drop-website-one.vercel.app](https://drop-website-one.vercel.app/).
 2. *(Recommended)* Verify the downloaded file against the published `.sha256` checksum (instructions in [docs/INSTALLATION.md](docs/INSTALLATION.md)).
 3. Open the APK on your Android device and allow **Install unknown apps** if prompted.
 4. Grant notification and storage permissions when requested so background downloads and media library saving work reliably.
@@ -183,7 +183,7 @@ See all common questions in [docs/FAQ.md](docs/FAQ.md).
 | Download stops when screen turns off | Ensure **Notification permission** is granted (`POST_NOTIFICATIONS` on Android 13+) and allow background/foreground service execution. |
 | Engine initialization or update fails | Check free storage space and network connectivity, then trigger a manual engine update from settings. |
 
-More troubleshooting steps and bug-reporting templates: [docs/ENGINE.md](docs/ENGINE.md) · [Open an Issue](https://github.com/malekhassan384-ship-it/Drop-Downloader-/issues/new/choose).
+More troubleshooting steps and bug-reporting templates: [docs/ENGINE.md](docs/ENGINE.md) · [Open an Issue](https://github.com/malekhassan384-ship-it/Drop/issues/new/choose).
 
 ---
 
@@ -196,7 +196,7 @@ More troubleshooting steps and bug-reporting templates: [docs/ENGINE.md](docs/EN
 - Built-in Media3 **Video & Audio Player** (`AudioPlaybackService`, gesture controls, PiP, resume playback, mini-player).
 - Local background **Scheduled Downloads** (`WorkManager` + `AlarmManager` + `BootCompletedReceiver`).
 - Improved YouTube extraction & download reliability and daily automatic `yt-dlp` engine updates (`EngineDailyUpdateWorker`).
-- Completed migration to `malekhassan384-ship-it/Drop-Downloader-` and aligned support/website links (`drop-website-one.vercel.app`).
+- Completed migration to `malekhassan384-ship-it/Drop` and aligned support/website links (`drop-website-one.vercel.app`).
 - Android 7.0 – Android 16 (`API 24 – 36`) compatibility and high-contrast Material 3 surfaces.
 
 Read the full history in [CHANGELOG.md](CHANGELOG.md).
@@ -218,7 +218,7 @@ Read the full history in [CHANGELOG.md](CHANGELOG.md).
 ## Developer
 
 - **Developer**: Malek Hassan Ashour — [github.com/malekhassan384-ship-it](https://github.com/malekhassan384-ship-it)
-- **Official Repository**: [github.com/malekhassan384-ship-it/Drop-Downloader-](https://github.com/malekhassan384-ship-it/Drop-Downloader-)
+- **Official Repository**: [github.com/malekhassan384-ship-it/Drop](https://github.com/malekhassan384-ship-it/Drop)
 - **Official Website**: [drop-website-one.vercel.app](https://drop-website-one.vercel.app/)
 - **Telegram Channel**: [t.me/Sphin_88](https://t.me/Sphin_88)
 - **Support Email**: [malekhassan384@gmail.com](mailto:malekhassan384@gmail.com)
@@ -243,7 +243,7 @@ The original project identity, branding, official logo, original visual assets, 
 
 Official Links:
 
-- GitHub Repository: https://github.com/malekhassan384-ship-it/Drop-Downloader-
+- GitHub Repository: https://github.com/malekhassan384-ship-it/Drop
 - Official Website: https://drop-website-one.vercel.app/
 
 License: GNU General Public License v3.0 (GPL-3.0).
