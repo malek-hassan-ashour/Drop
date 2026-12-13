@@ -18,8 +18,8 @@ This document describes how official **DROP Downloader** releases are structured
 ## Versioning & Tag Convention
 
 - **Application ID:** `com.malek.dropdownloader`
-- **Current Source Version:** `v1.1.0` (`versionCode: 200000152`, defined in `app/build.gradle.kts` and `buildSrc/src/main/kotlin/Version.kt`)
-- **Git Tag Format:** `v<major>.<minor>.<patch>` (for example, `v1.1.0`), optionally with a pre-release suffix such as `v1.2.0-rc.1`.
+- **Current Source Version:** `v1.1.1` (`versionCode: 200000160`, defined in `app/build.gradle.kts` and `buildSrc/src/main/kotlin/Version.kt`)
+- **Git Tag Format:** `v<major>.<minor>.<patch>` (for example, `v1.1.1`), optionally with a pre-release suffix such as `v1.2.0-rc.1`.
 - **Release Asset Naming:**
   - `Drop-Downloader-<tag>-universal-release.apk`
   - `Drop-Downloader-<tag>-universal-release.apk.sha256`

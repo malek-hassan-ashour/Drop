@@ -1,3 +1,9 @@
+/*
+ * Copyright © 2026 Malek Hassan Ashour.
+ * Part of the DROP Downloader project.
+ * Licensed under GNU GPL-3.0.
+ */
+
 package com.junkfood.seal
 
 import android.annotation.SuppressLint

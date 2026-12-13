@@ -6,7 +6,7 @@
 
 **Fast, clean, and reliable video & audio downloader for Android**
 
-[![Version](https://img.shields.io/badge/Version-v1.1.0-BDF51B?style=flat&labelColor=151813)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v1.1.1-BDF51B?style=flat&labelColor=151813)](CHANGELOG.md)
 [![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop-Downloader-?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest)
 [![Android CI](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml)
 [![Platform](https://img.shields.io/badge/Android-7.0%20--%2016%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#compatibility)
@@ -61,7 +61,7 @@ Visit the official DROP Downloader website to discover the application, explore 
 | **Official Website** | [drop-website-one.vercel.app](https://drop-website-one.vercel.app/) | Official web portal & release entry point |
 | **Latest GitHub Release** | [Releases / Latest](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest) | Signed release APK + `.sha256` checksum (once tagged) |
 | **All Releases & Pre-releases** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases) | Full release archive and release notes |
-| **Package ID / Version** | `com.malek.dropdownloader` | Current source version: **`v1.1.0`** (`versionCode: 200000152`) |
+| **Package ID / Version** | `com.malek.dropdownloader` | Current source version: **`v1.1.1`** (`versionCode: 200000160`) |
 
 > **Release Asset Format:** Tagged releases built via [`.github/workflows/release.yml`](.github/workflows/release.yml) attach a signed `Drop-Downloader-<tag>-universal-release.apk` and its matching `.sha256` verification file. See [docs/RELEASES.md](docs/RELEASES.md) for verification details.
 
@@ -69,7 +69,7 @@ Visit the official DROP Downloader website to discover the application, explore 
 
 ## Screenshots
 
-> Authentic on-device screenshots for DROP Downloader `v1.1.0` are not yet captured in this repository. Legacy upstream screenshots and early design mockups are intentionally omitted so only genuine DROP device captures are shown here.
+> Authentic on-device screenshots for DROP Downloader `v1.1.1` are not yet captured in this repository. Legacy upstream screenshots and early design mockups are intentionally omitted so only genuine DROP device captures are shown here.
 
 Once captured on Android hardware or a local emulator, place verified PNG captures in `docs/screenshots/` covering:
 
@@ -189,14 +189,15 @@ More troubleshooting steps and bug-reporting templates: [docs/ENGINE.md](docs/EN
 
 ## Changelog
 
-### Current Version — `v1.1.0` (`versionCode: 200000152`)
+### Current Version — `v1.1.1` (`versionCode: 200000160`)
 
+- Selectable **Black & Lime** theme (`#F4F5F1` / `#080808` / `#A6E900`) alongside Lemon.
 - Replaced application launcher and brand icon with the official DROP icon (`#FFFFFF` / `#151813` / `#BDF51B`) across all Android icon densities and adaptive icon layers.
 - Built-in Media3 **Video & Audio Player** (`AudioPlaybackService`, gesture controls, PiP, resume playback, mini-player).
 - Local background **Scheduled Downloads** (`WorkManager` + `AlarmManager` + `BootCompletedReceiver`).
 - Improved YouTube extraction & download reliability and daily automatic `yt-dlp` engine updates (`EngineDailyUpdateWorker`).
 - Completed migration to `malekhassan384-ship-it/Drop-Downloader-` and aligned support/website links (`drop-website-one.vercel.app`).
-- Android 7.0 – Android 16 (`API 24 – 36`) compatibility and high-contrast Lemon-Lime UI refinements.
+- Android 7.0 – Android 16 (`API 24 – 36`) compatibility and high-contrast Material 3 surfaces.
 
 Read the full history in [CHANGELOG.md](CHANGELOG.md).
 
@@ -228,3 +229,30 @@ Read the full history in [CHANGELOG.md](CHANGELOG.md).
 
 DROP Downloader is free and open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
 See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream and third-party open-source attributions (`yt-dlp`, `youtubedl-android`, `FFmpeg`, `aria2`, `AndroidX Media3`, `Coil`, `MMKV`, `OkHttp`, `Koin`, and GPL-3.0 notices).
+
+---
+
+## Copyright & Intellectual Property
+
+DROP Downloader  
+Copyright © 2026 Malek Hassan Ashour.
+
+DROP Downloader is an independently developed open-source project.
+
+The original project identity, branding, official logo, original visual assets, documentation, and original code contributions are attributed to Malek Hassan Ashour, unless otherwise stated.
+
+Official Links:
+
+- GitHub Repository: https://github.com/malekhassan384-ship-it/Drop-Downloader-
+- Official Website: https://drop-website-one.vercel.app/
+
+License: GNU General Public License v3.0 (GPL-3.0).
+
+Redistributed or modified versions must comply with the applicable GPL-3.0 terms, preserve relevant copyright and license notices, and clearly identify modifications.
+
+Acknowledgment of the original DROP Downloader project is appreciated. Modified versions should not misrepresent themselves as the original project.
+
+Third-party libraries, tools, and components remain subject to their respective licenses and copyright notices.
+
+This notice does not replace, modify, or impose additional restrictions on the GPL-3.0 license.
+

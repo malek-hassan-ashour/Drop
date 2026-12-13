@@ -15,7 +15,7 @@ For announcements and support, follow the official [Telegram channel](https://t.
 
 When reporting an issue, please include:
 
-- DROP Downloader version (for example `v1.1.0`) and Android version (`Android 7.0 – 16`)
+- DROP Downloader version (for example `v1.1.1`) and Android version (`Android 7.0 – 16`)
 - Installed `yt-dlp` engine version
 - Exact copied error log from the app *(redact private cookies or tokens first)*
 - Clear steps to reproduce

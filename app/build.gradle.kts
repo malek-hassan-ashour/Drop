@@ -43,7 +43,7 @@ android {
         applicationId = "com.malek.dropdownloader"
         minSdk = 24
         targetSdk = 36
-        versionCode = 200_000_152
+        versionCode = 200_000_160
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName

@@ -6,7 +6,7 @@
 
 **تطبيق حديث وسريع لتنزيل الفيديو والصوتيات على أندرويد**
 
-[![Version](https://img.shields.io/badge/Version-v1.1.0-BDF51B?style=flat&labelColor=151813)](../CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v1.1.1-BDF51B?style=flat&labelColor=151813)](../CHANGELOG.md)
 [![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop-Downloader-?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest)
 [![Android CI](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop-Downloader-/actions/workflows/android.yml)
 [![Platform](https://img.shields.io/badge/Android-7.0%20--%2016%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#التوافق)
@@ -30,7 +30,7 @@
 | **الموقع الرسمي** | [drop-website-one.vercel.app](https://drop-website-one.vercel.app/) | البوابة الرسمية للتطبيق |
 | **أحدث إصدار على GitHub** | [Latest Release](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest) | ملف APK موقّع + بصمة `.sha256` عند نشر الوسم |
 | **جميع الإصدارات** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases) | سجل الإصدارات وملاحظات التحديث |
-| **معرّف الحزمة والإصدار** | `com.malek.dropdownloader` | الإصدار الحالي في الكود: **`v1.1.0`** (`versionCode: 200000152`) |
+| **معرّف الحزمة والإصدار** | `com.malek.dropdownloader` | الإصدار الحالي في الكود: **`v1.1.1`** (`versionCode: 200000160`) |
 
 ## المميزات الرئيسية
 

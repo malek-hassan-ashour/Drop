@@ -9,9 +9,10 @@ and version tags follow [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## DROP Downloader Releases
 
-### [v1.1.0] — Current Source (`versionCode: 200000152`)
+### [v1.1.1] — Current Source (`versionCode: 200000160`)
 
 #### Added
+- **Selectable Black & Lime Theme**: Added a pristine new visual theme (`Black & Lime`) featuring `#F4F5F1` background, deep-black `#080808` surfaces, and vibrant `#A6E900` lime accents, with live miniature theme previews and instant switching in Appearance settings.
 - **Official DROP Brand Icon & Identity**: Replaced all Android launcher icons (`mdpi`–`xxxhdpi`), adaptive launcher layers, About screen brand badge, store metadata icon, and repository hero artwork with the official DROP icon (`#FFFFFF` / `#151813` / `#BDF51B`).
 - **Built-In Media3 Video & Audio Player**: Full-screen in-app video playback (`ExoPlayer`) with volume/brightness/seek gestures, playback speed control, control lock, resume position, portrait/landscape switching, and Picture-in-Picture (PiP), alongside background `MediaSession` audio playback (`AudioPlaybackService`) and a persistent mini-player.
 - **Background Scheduled Downloads**: Schedule links locally with `WorkManager`, `AlarmManager`, and `BootCompletedReceiver` persistence across `Scheduled`, `Waiting for Internet`, `Downloading`, `Completed`, `Failed`, and `Cancelled` states.
@@ -19,8 +20,8 @@ and version tags follow [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 #### Changed
 - **Automatic Daily Engine Updates**: Scheduled daily background `yt-dlp` updates via `EngineDailyUpdateWorker` by default.
-- **Android 7.0 – 16 Compatibility**: Configured `minSdk 24`, `compileSdk 36`, and `targetSdk 36` with refined high-contrast Lemon-Lime Material 3 surfaces and typography.
-- **Complete Repository Migration**: Migrated all GitHub links, release endpoints, official website integration (`https://drop-website-one.vercel.app/`), and support metadata to `malekhassan384-ship-it/Drop-Downloader-`.
+- **Android 7.0 – 16 Compatibility**: Configured `minSdk 24`, `compileSdk 36`, and `targetSdk 36` with refined high-contrast Lemon-Lime and Black & Lime Material 3 surfaces and typography.
+- **Complete Repository Migration & Cleanup**: Migrated all GitHub links, release endpoints, official website integration (`https://drop-website-one.vercel.app/`), and support metadata to `malekhassan384-ship-it/Drop-Downloader-`.
 
 #### Fixed
 - Diagnosed and improved YouTube extraction/download reliability and deferred startup engine warm-up stability (`App.ensureEngineInitializedBlocking()`).

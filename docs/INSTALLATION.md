@@ -19,13 +19,13 @@ This guide explains how to install **DROP Downloader** (`com.malek.dropdownloade
 ### Linux / macOS
 
 ```bash
-sha256sum -c Drop-Downloader-v1.1.0-universal-release.apk.sha256
+sha256sum -c Drop-Downloader-v1.1.1-universal-release.apk.sha256
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-Get-FileHash .\Drop-Downloader-v1.1.0-universal-release.apk -Algorithm SHA256
+Get-FileHash .\Drop-Downloader-v1.1.1-universal-release.apk -Algorithm SHA256
 ```
 
 Compare the printed hash with the value inside the `.sha256` file or the release notes on GitHub.

@@ -20,7 +20,7 @@ body:
     id: app_version
     attributes:
       label: DROP Downloader Version
-      placeholder: "e.g. v1.1.0 (200000152)"
+      placeholder: "e.g. v1.1.1 (200000160)"
     validations:
       required: true
 

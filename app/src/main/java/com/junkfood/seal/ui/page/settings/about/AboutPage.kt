@@ -441,6 +441,48 @@ fun AboutPage(
                         }
                     }
                 }
+
+                // Copyright & Intellectual Property Card
+                item {
+                    Card(
+                        shape = RoundedCornerShape(DropDimens.RadiusCard),
+                        colors = CardDefaults.cardColors(containerColor = colors.surface),
+                        elevation =
+                            CardDefaults.cardElevation(
+                                defaultElevation = DropDimens.CardElevationSubtle
+                            ),
+                        border = BorderStroke(DropDimens.CardBorderWidth, colors.border),
+                        modifier = Modifier.fillMaxWidth().testTag("about_copyright_card"),
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(DropDimens.Space16),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = "DROP Downloader",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = colors.text,
+                            )
+                            Text(
+                                text = "Developed by Malek Hassan Ashour",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.accentLimeDeep,
+                            )
+                            Text(
+                                text = "Copyright © 2026. All rights reserved.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                            )
+                            Text(
+                                text = "Licensed under GNU General Public License v3.0 (GPL-3.0)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

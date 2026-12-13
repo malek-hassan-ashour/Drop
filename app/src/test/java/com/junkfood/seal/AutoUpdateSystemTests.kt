@@ -80,13 +80,13 @@ class AutoUpdateSystemTests {
         )
 
     @Test
-    fun buildConfigVersion_matchesV110AndFormatsDisplayedVersionAsV110() {
-        assertEquals("v1.1.0", BuildConfig.VERSION_NAME)
-        assertEquals(200_000_152, BuildConfig.VERSION_CODE)
-        assertEquals("v1.1.0", UpdateUtil.getInstalledVersionName(null))
-        assertEquals("v1.1.0", UpdateUtil.formatDisplayVersion("1.1.0"))
-        assertEquals("v1.1.0", UpdateUtil.formatDisplayVersion("v1.1.0"))
-        assertEquals("v1.1.0", UpdateUtil.formatDisplayVersion("V1.1.0"))
+    fun buildConfigVersion_matchesV111AndFormatsDisplayedVersionAsV111() {
+        assertEquals("v1.1.1", BuildConfig.VERSION_NAME)
+        assertEquals(200_000_160, BuildConfig.VERSION_CODE)
+        assertEquals("v1.1.1", UpdateUtil.getInstalledVersionName(null))
+        assertEquals("v1.1.1", UpdateUtil.formatDisplayVersion("1.1.1"))
+        assertEquals("v1.1.1", UpdateUtil.formatDisplayVersion("v1.1.1"))
+        assertEquals("v1.1.1", UpdateUtil.formatDisplayVersion("V1.1.1"))
         assertEquals(
             "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest",
             DropLinks.LATEST_RELEASE_API_URL,

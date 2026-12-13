@@ -67,7 +67,7 @@ val currentVersion: Version =
     Version.Stable(
         versionMajor = 1,
         versionMinor = 1,
-        versionPatch = 0,
-        explicitCode = 200_000_152L,
-        explicitName = "v1.1.0",
+        versionPatch = 1,
+        explicitCode = 200_000_160L,
+        explicitName = "v1.1.1",
     )

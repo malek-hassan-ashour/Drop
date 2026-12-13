@@ -8,7 +8,7 @@ If you discover a security vulnerability in **DROP Downloader** (`com.malek.drop
 - **Subject Prefix:** `[SECURITY] Drop Downloader — <brief summary>`
 
 Please include:
-1. App version (`v1.1.0` or commit hash) and Android version.
+1. App version (`v1.1.1` or commit hash) and Android version.
 2. Clear reproduction steps or proof of concept.
 3. Impact assessment and any suggested remediation if known.
 
