@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_downloads"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_downloads"
+        android:shortcutShortLabel="@string/drop_shortcut_downloads_short"
+        android:shortcutLongLabel="@string/drop_shortcut_downloads_long">
+        <intent
+            android:action="com.malek.dropdownloader.ACTION_OPEN_DOWNLOADS"
+            android:targetPackage="com.malek.dropdownloader"
+            android:targetClass="com.junkfood.seal.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_library"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_library"
+        android:shortcutShortLabel="@string/drop_shortcut_library_short"
+        android:shortcutLongLabel="@string/drop_shortcut_library_long">
+        <intent
+            android:action="com.malek.dropdownloader.ACTION_OPEN_LIBRARY"
+            android:targetPackage="com.malek.dropdownloader"
+            android:targetClass="com.junkfood.seal.MainActivity" />
+    </shortcut>
+</shortcuts>
