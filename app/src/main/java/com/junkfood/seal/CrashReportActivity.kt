@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.junkfood.seal.ui.common.LocalDarkTheme
+import com.junkfood.seal.ui.common.LocalDropThemeStyle
 import com.junkfood.seal.ui.common.SettingsProvider
 import com.junkfood.seal.ui.component.FilledButtonWithIcon
 import com.junkfood.seal.ui.theme.DropTheme
@@ -41,6 +42,7 @@ class CrashReportActivity : ComponentActivity() {
                 DropTheme(
                     darkTheme = LocalDarkTheme.current.isDarkTheme(),
                     isHighContrastModeEnabled = LocalDarkTheme.current.isHighContrastModeEnabled,
+                    themeStyle = LocalDropThemeStyle.current,
                 ) {
                     val clipboardManager = LocalClipboardManager.current
                     CrashReportPage(errorMessage = errorMessage) {

@@ -1,13 +1,45 @@
 # Changelog
 
-All notable changes (starting from v1.7.3) to stable releases will be documented in this file.
+All notable changes to **DROP Downloader** (`com.malek.dropdownloader`) are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and version tags follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v2.0.0][2.0.0] - unreleased
+---
 
-### Notable changes from v1.13
+## DROP Downloader Releases
+
+### [v1.1.0] — Current Source (`versionCode: 200000152`)
+
+#### Added
+- **Official DROP Brand Icon & Identity**: Replaced all Android launcher icons (`mdpi`–`xxxhdpi`), adaptive launcher layers, About screen brand badge, store metadata icon, and repository hero artwork with the official DROP icon (`#FFFFFF` / `#151813` / `#BDF51B`).
+- **Built-In Media3 Video & Audio Player**: Full-screen in-app video playback (`ExoPlayer`) with volume/brightness/seek gestures, playback speed control, control lock, resume position, portrait/landscape switching, and Picture-in-Picture (PiP), alongside background `MediaSession` audio playback (`AudioPlaybackService`) and a persistent mini-player.
+- **Background Scheduled Downloads**: Schedule links locally with `WorkManager`, `AlarmManager`, and `BootCompletedReceiver` persistence across `Scheduled`, `Waiting for Internet`, `Downloading`, `Completed`, `Failed`, and `Cancelled` states.
+- **Repository Documentation & Community Templates**: Redesigned `README.md`, synced Arabic README (`translations/README-ar.md`), added `docs/INSTALLATION.md`, `docs/ENGINE.md`, `docs/FAQ.md`, `docs/RELEASES.md`, `SECURITY.md`, download engine issue template, and pull request template.
+
+#### Changed
+- **Automatic Daily Engine Updates**: Scheduled daily background `yt-dlp` updates via `EngineDailyUpdateWorker` by default.
+- **Android 7.0 – 16 Compatibility**: Configured `minSdk 24`, `compileSdk 36`, and `targetSdk 36` with refined high-contrast Lemon-Lime Material 3 surfaces and typography.
+- **Complete Repository Migration**: Migrated all GitHub links, release endpoints, official website integration (`https://drop-website-one.vercel.app/`), and support metadata to `malekhassan384-ship-it/Drop-Downloader-`.
+
+#### Fixed
+- Diagnosed and improved YouTube extraction/download reliability and deferred startup engine warm-up stability (`App.ensureEngineInitializedBlocking()`).
+- Fixed contact email typos across documentation to `malekhassan384@gmail.com`.
+
+### [v1.0.3]
+
+#### Changed
+- Early DROP Downloader release baseline prior to the built-in Media3 player, YouTube download fixes, and full repository branding upgrade.
+
+---
+
+## Historical Upstream Baseline (Seal)
+
+The entries below preserve the upstream open-source changelog prior to DROP Downloader (`GPL-3.0`):
+
+### [v2.0.0-upstream] - baseline
+
+#### Notable changes from v1.13
 
 - Concurrent downloading
 - Download queue

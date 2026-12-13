@@ -76,7 +76,7 @@ class AutoUpdateSystemTests {
             name = "Drop-Downloader-$version-universal-release.apk",
             size = 24_500_000,
             browserDownloadUrl =
-                "https://github.com/malekhassan384-ship-it/DROP_-Downloader-/releases/download/$version/Drop-Downloader-$version-universal-release.apk",
+                "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/$version/Drop-Downloader-$version-universal-release.apk",
         )
 
     @Test
@@ -88,8 +88,12 @@ class AutoUpdateSystemTests {
         assertEquals("v1.1.0", UpdateUtil.formatDisplayVersion("v1.1.0"))
         assertEquals("v1.1.0", UpdateUtil.formatDisplayVersion("V1.1.0"))
         assertEquals(
-            "https://api.github.com/repos/malekhassan384-ship-it/DROP_-Downloader-/releases/latest",
+            "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest",
             DropLinks.LATEST_RELEASE_API_URL,
+        )
+        assertEquals(
+            "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases",
+            DropLinks.RELEASES_API_URL,
         )
         assertEquals("https://drop-website-one.vercel.app/", DropLinks.OFFICIAL_WEBSITE_URL)
     }
@@ -129,7 +133,7 @@ class AutoUpdateSystemTests {
                 {
                   "name": "Drop-Downloader-v1.0.3-universal-release.apk",
                   "size": 25120000,
-                  "browser_download_url": "https://github.com/malekhassan384-ship-it/DROP_-Downloader-/releases/download/v1.0.3/Drop-Downloader-v1.0.3-universal-release.apk"
+                  "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.0.3/Drop-Downloader-v1.0.3-universal-release.apk"
                 }
               ]
             }
@@ -162,7 +166,7 @@ class AutoUpdateSystemTests {
                 {
                   "name": "Drop-Downloader-v1.0.2-universal-release.apk",
                   "size": 24500000,
-                  "browser_download_url": "https://github.com/malekhassan384-ship-it/DROP_-Downloader-/releases/download/v1.0.2/Drop-Downloader-v1.0.2-universal-release.apk"
+                  "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.0.2/Drop-Downloader-v1.0.2-universal-release.apk"
                 }
               ]
             }
@@ -476,4 +480,108 @@ class AutoUpdateSystemTests {
             assertEquals("v1.0.4", subsequentLaunch.promptState.value.latestVersion)
             assertEquals("v1.0.4", store.record?.tagName)
         }
+
+    @Test
+    fun migratedRepo_emptyReleases404FallbackAndReleasesListAndAssetPreservation() = runBlocking {
+        val requestedUrls = mutableListOf<String>()
+        val emptyRepoClient =
+            OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    val req = chain.request()
+                    val url = req.url.toString()
+                    requestedUrls += url
+                    when (url) {
+                        DropLinks.LATEST_RELEASE_API_URL ->
+                            Response.Builder()
+                                .request(req)
+                                .protocol(Protocol.HTTP_1_1)
+                                .code(404)
+                                .message("Not Found")
+                                .body("""{"message":"Not Found"}""".toResponseBody("application/json".toMediaType()))
+                                .build()
+                        DropLinks.RELEASES_API_URL ->
+                            Response.Builder()
+                                .request(req)
+                                .protocol(Protocol.HTTP_1_1)
+                                .code(200)
+                                .message("OK")
+                                .body("[]".toResponseBody("application/json".toMediaType()))
+                                .build()
+                        else -> error("Unexpected URL: $url")
+                    }
+                }
+                .build()
+
+        // New repo with no published releases returns UpToDate cleanly instead of a network error
+        val emptyResult =
+            UpdateUtil.checkForUpdateResult(
+                context = null,
+                stableOnly = true,
+                httpClient = emptyRepoClient,
+                installedVersionName = "1.1.0",
+                installedVersionCode = 200_000_152L,
+            )
+        assertEquals(UpdateCheckResult.UpToDate, emptyResult)
+        assertEquals(
+            listOf(DropLinks.LATEST_RELEASE_API_URL, DropLinks.RELEASES_API_URL),
+            requestedUrls,
+        )
+
+        // Releases API (pre-release channel) hits DropLinks.RELEASES_API_URL and refuses downgrade
+        val releasesListPayload =
+            """
+            [
+              {
+                "tag_name": "v1.0.9",
+                "name": "DROP v1.0.9",
+                "published_at": "2026-12-01T00:00:00Z",
+                "draft": false,
+                "prerelease": false,
+                "body": "Older release",
+                "assets": [
+                  {
+                    "name": "Drop-Downloader-v1.0.9-universal-release.apk",
+                    "size": 24000000,
+                    "browser_download_url": "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.0.9/Drop-Downloader-v1.0.9-universal-release.apk"
+                  }
+                ]
+              }
+            ]
+            """.trimIndent()
+        var listUrl: String? = null
+        val noDowngradeResult =
+            UpdateUtil.checkForUpdateResult(
+                context = null,
+                stableOnly = false,
+                httpClient = stubHttpClient(200, releasesListPayload) { listUrl = it },
+                installedVersionName = "1.1.0",
+                installedVersionCode = 200_000_152L,
+            )
+        assertEquals(DropLinks.RELEASES_API_URL, listUrl)
+        assertEquals(UpdateCheckResult.UpToDate, noDowngradeResult)
+
+        // PendingUpdateStore preserves APK download assets for Update Now action
+        val release120 =
+            Release(
+                tagName = "v1.2.0",
+                name = "DROP v1.2.0",
+                htmlUrl = "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/tag/v1.2.0",
+                body = "New release",
+                assets = listOf(validApkAsset("v1.2.0")),
+            )
+        val store = FakePendingUpdateStore()
+        val coordinator =
+            UpdateCoordinator(
+                store = store,
+                fetcher = LatestReleaseFetcher { _, _ -> UpdateCheckResult.Available(release120, null) },
+            )
+        coordinator.checkOnAppLaunch("1.1.0", 200_000_152L)
+        val restoredAssets = store.load()?.toRelease()?.assets
+        assertNotNull(restoredAssets)
+        assertEquals(
+            "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/download/v1.2.0/Drop-Downloader-v1.2.0-universal-release.apk",
+            UpdateUtil.selectCompatibleApkAsset(restoredAssets, listOf("arm64-v8a"))
+                ?.browserDownloadUrl,
+        )
+    }
 }

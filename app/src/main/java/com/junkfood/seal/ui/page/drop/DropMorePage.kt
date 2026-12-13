@@ -83,9 +83,11 @@ import com.junkfood.seal.App
 import com.junkfood.seal.R
 import com.junkfood.seal.download.DownloaderV2
 import com.junkfood.seal.download.Task
+import com.junkfood.seal.ui.common.LocalDropThemeStyle
 import com.junkfood.seal.ui.common.Route
 import com.junkfood.seal.ui.theme.DropDimens
 import com.junkfood.seal.ui.theme.DropTheme
+import com.junkfood.seal.ui.theme.DropThemeStyle
 import com.junkfood.seal.util.FileUtil
 import com.junkfood.seal.util.MAX_CONCURRENT_DOWNLOADS
 import com.junkfood.seal.util.ManualCheckOutcome
@@ -162,7 +164,7 @@ fun DropMorePage(
                         shape = RoundedCornerShape(DropDimens.RadiusCard),
                         colors = CardDefaults.cardColors(containerColor = colors.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                        border = BorderStroke(DropDimens.CardBorderWidth, Color(0xFFDDE7CD)),
+                        border = BorderStroke(DropDimens.CardBorderWidth, colors.softBorderAccent),
                         modifier =
                             Modifier.fillMaxWidth()
                                 .dropPressScale(heroInteraction, pressedScale = 0.98f)
@@ -178,7 +180,7 @@ fun DropMorePage(
                                 Modifier.fillMaxWidth()
                                     .background(
                                         Brush.linearGradient(
-                                            colors = listOf(colors.surface, Color(0xFFF7FCEB))
+                                            colors = listOf(colors.surface, colors.engineCardEnd)
                                         )
                                     )
                                     .drawBehind {
@@ -219,7 +221,7 @@ fun DropMorePage(
                                     border =
                                         BorderStroke(
                                             DropDimens.CardBorderWidth,
-                                            Color(0xFFD5F09E),
+                                            colors.softBorderAccent,
                                         ),
                                 ) {
                                     Row(
@@ -290,7 +292,7 @@ fun DropMorePage(
                                         border =
                                             BorderStroke(
                                                 1.dp,
-                                                if (engineReady) Color(0xFFD5F09E) else colors.border,
+                                                if (engineReady) colors.softBorderAccent else colors.border,
                                             ),
                                     ) {
                                         Row(
@@ -398,6 +400,15 @@ fun DropMorePage(
                             )
 
                             // 4. Appearance
+                            val currentThemeStyle = LocalDropThemeStyle.current
+                            val currentThemeLabel =
+                                stringResource(
+                                    if (currentThemeStyle == DropThemeStyle.BLACK_LIME) {
+                                        R.string.drop_black_lime_theme_name
+                                    } else {
+                                        R.string.drop_lemon_theme_name
+                                    }
+                                )
                             SettingsSimpleRow(
                                 icon = Icons.Outlined.Palette,
                                 title = stringResource(R.string.look_and_feel),
@@ -405,7 +416,7 @@ fun DropMorePage(
                                 onClick = { onNavigateTo(Route.APPEARANCE) },
                                 trailing = {
                                     Text(
-                                        text = stringResource(R.string.drop_lemon_theme_name),
+                                        text = currentThemeLabel,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = colors.textSecondary,
                                     )

@@ -15,6 +15,7 @@ import com.junkfood.seal.R
 import com.junkfood.seal.database.objects.CommandTemplate
 import com.junkfood.seal.download.Task
 import com.junkfood.seal.ui.theme.DEFAULT_SEED_COLOR
+import com.junkfood.seal.ui.theme.DropThemeResolver
 import com.junkfood.seal.ui.theme.DropThemeStyle
 import com.junkfood.seal.util.PreferenceUtil.getInt
 import com.kyant.monet.PaletteStyle
@@ -426,19 +427,30 @@ object PreferenceUtil {
 
     private val mutableAppSettingsStateFlow =
         MutableStateFlow(
-            AppSettings(
-                darkTheme =
-                    DarkThemePreference(
-                        darkThemeValue = DarkThemePreference.OFF,
-                        isHighContrastModeEnabled = false,
-                    ),
-                isDynamicColorEnabled = false,
-                seedColor = kv.decodeInt(THEME_COLOR, DEFAULT_SEED_COLOR),
-                paletteStyleIndex = kv.decodeInt(PALETTE_STYLE, 0),
-                themeStyle = DropThemeStyle.LEMON,
-                preferredDarkStyle = DropThemeStyle.LEMON,
-                preferredLightStyle = DropThemeStyle.LEMON,
-            )
+            run {
+                val restoredStyle =
+                    DropThemeResolver.resolveEffectiveStyle(
+                        selectedStyle =
+                            DropThemeStyle.fromKey(
+                                kv.decodeString(THEME_STYLE, DropThemeStyle.LEMON.key)
+                            ),
+                        darkThemeMode = DropThemeResolver.MODE_LIGHT,
+                        isSystemInDarkTheme = false,
+                    )
+                AppSettings(
+                    darkTheme =
+                        DarkThemePreference(
+                            darkThemeValue = DarkThemePreference.OFF,
+                            isHighContrastModeEnabled = false,
+                        ),
+                    isDynamicColorEnabled = false,
+                    seedColor = kv.decodeInt(THEME_COLOR, DEFAULT_SEED_COLOR),
+                    paletteStyleIndex = kv.decodeInt(PALETTE_STYLE, 0),
+                    themeStyle = restoredStyle,
+                    preferredDarkStyle = restoredStyle,
+                    preferredLightStyle = restoredStyle,
+                )
+            }
         )
     val AppSettingsStateFlow = mutableAppSettingsStateFlow.asStateFlow()
 
@@ -475,23 +487,27 @@ object PreferenceUtil {
     }
 
     fun modifyThemeStyle(style: DropThemeStyle) {
-        applicationScope.launch(Dispatchers.IO) {
-            mutableAppSettingsStateFlow.update { current ->
-                val targetDarkValue =
-                    if (style.isDarkDefault) DarkThemePreference.ON else DarkThemePreference.OFF
-                val nextPrefDark = if (style.isDarkDefault) style else current.preferredDarkStyle
-                val nextPrefLight = if (!style.isDarkDefault) style else current.preferredLightStyle
-                kv.encode(THEME_STYLE, style.key)
-                kv.encode(DARK_THEME_VALUE, targetDarkValue)
-                kv.encode(PREFERRED_DARK_STYLE, nextPrefDark.key)
-                kv.encode(PREFERRED_LIGHT_STYLE, nextPrefLight.key)
-                current.copy(
-                    themeStyle = style,
-                    preferredDarkStyle = nextPrefDark,
-                    preferredLightStyle = nextPrefLight,
-                    darkTheme = current.darkTheme.copy(darkThemeValue = targetDarkValue),
-                )
-            }
+        val resolved =
+            DropThemeResolver.resolveEffectiveStyle(
+                selectedStyle = style,
+                darkThemeMode = DropThemeResolver.MODE_LIGHT,
+                isSystemInDarkTheme = false,
+            )
+        mutableAppSettingsStateFlow.update { current ->
+            val targetDarkValue =
+                if (resolved.isDarkDefault) DarkThemePreference.ON else DarkThemePreference.OFF
+            val nextPrefDark = if (resolved.isDarkDefault) resolved else current.preferredDarkStyle
+            val nextPrefLight = if (!resolved.isDarkDefault) resolved else current.preferredLightStyle
+            kv.encode(THEME_STYLE, resolved.key)
+            kv.encode(DARK_THEME_VALUE, targetDarkValue)
+            kv.encode(PREFERRED_DARK_STYLE, nextPrefDark.key)
+            kv.encode(PREFERRED_LIGHT_STYLE, nextPrefLight.key)
+            current.copy(
+                themeStyle = resolved,
+                preferredDarkStyle = nextPrefDark,
+                preferredLightStyle = nextPrefLight,
+                darkTheme = current.darkTheme.copy(darkThemeValue = targetDarkValue),
+            )
         }
     }
 

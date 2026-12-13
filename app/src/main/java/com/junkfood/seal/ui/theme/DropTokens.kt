@@ -45,20 +45,89 @@ data class DropColors(
     val heroGradientBottom: Color = Color(0xFF7AD614),
     val completedStripStart: Color = Color(0xFFF0FBD9),
     val completedStripEnd: Color = Color(0xFFDCF6A4),
+    val isBlackLime: Boolean = false,
+    val secondaryLime: Color = Color(0xFF81DA14),
+    val secondaryBlack: Color = Color(0xFF23281F),
+    val ctaContainer: Color = primary,
+    val onCta: Color = onPrimary,
+    val ctaBorder: Color = Color.Transparent,
+    val ctaShadow: Color = limeStroke,
+    val brandHighlight: Color = text,
+    val headerBadgeBgStart: Color = Color(0xFFD5FA48),
+    val headerBadgeBgEnd: Color = primary,
+    val headerBadgeBorder: Color = Color(0xFFE7FF96),
+    val headerBadgeArrow: Color = onPrimary,
+    val headerBadgeTray: Color = onPrimary,
+    val headerSettingsBg: Color = surface,
+    val headerSettingsTint: Color = text,
+    val headerSettingsBorder: Color = border,
+    val headerSettingsShadow: Color = Color.Transparent,
+    val navSurfaceBottom: Color = Color(0xFFF9FAF7),
+    val navIndicatorTop: Color = Color(0xFFC9FA2D),
+    val navIndicatorBottom: Color = primary,
+    val navIndicatorBorder: Color = Color(0xFF8BE216).copy(alpha = 0.45f),
+    val navIndicatorShadow: Color = limeStroke,
+    val navSelectedTint: Color = onPrimary,
+    val navShowDividers: Boolean = false,
+    val showSectionAccentBar: Boolean = false,
+    val engineCardStart: Color = primarySoft,
+    val engineCardEnd: Color = Color(0xFFF6FDE7),
+    val engineCardBorder: Color = Color(0xFFD7F2A3),
+    val engineCornerWash: Color = primary.copy(alpha = 0.25f),
+    val engineBoltBg: Color = Color(0xFFD8F59C),
+    val engineBoltBorder: Color = Color(0xFFBFEA72),
+    val engineBoltTint: Color = onPrimary,
+    val engineCheckBg: Color = limeStroke,
+    val actionPrimaryTileBg: Color = darkSurface,
+    val actionPrimaryTileTint: Color = Color.White,
+    val actionSecondaryTileBg: Color = primarySoft,
+    val actionSecondaryTileTint: Color = accentLimeDeep,
+    val actionNeutralTileBg: Color = surface2,
+    val actionNeutralTileTint: Color = text,
+    val tileCornerWash: Color = primarySoft.copy(alpha = 0.45f),
+    val chipSelectedContainer: Color = primary,
+    val chipSelectedContent: Color = onPrimary,
+    val chipSelectedBorder: Color = limeStroke,
+    val circleActionBg: Color = primary,
+    val circleActionContent: Color = onPrimary,
+    val circleActionBorder: Color = limeStroke.copy(alpha = 0.55f),
+    val completedStripBorder: Color = Color(0xFFC7ECA0),
+    val softBorderAccent: Color = Color(0xFFD5F09E),
+    val darkSurfaceElevated: Color = Color(0xFF23281F),
+    val darkSurfaceBorder: Color = Color(0xFF2B3027),
+    val darkSurfaceTrack: Color = Color(0xFF2D3328),
+    val sheetGlassTop: Color = Color(0xFFF3FDE2),
+    val sheetGlassMid: Color = Color(0xFFE3F9B4),
+    val sheetGlassBottom: Color = Color(0xFFD2F390),
+    val sheetBorderTop: Color = Color.White.copy(alpha = 0.92f),
+    val sheetBorderMid: Color = primary.copy(alpha = 0.55f),
+    val sheetBorderBottom: Color = limeStroke.copy(alpha = 0.35f),
+    val sheetGlowColor: Color = primary,
+    val onboardingWaveBackStart: Color = Color(0xFF8BE216),
+    val onboardingWaveBackEnd: Color = Color(0xFF72C90C),
+    val onboardingWaveFrontStart: Color = Color(0xFFA7EF28),
+    val onboardingWaveFrontEnd: Color = Color(0xFF8CE119),
+    val onboardingIconStart: Color = Color(0xFFB4F329),
+    val onboardingIconEnd: Color = Color(0xFF53AA05),
+    val onboardingIconShadow: Color = Color(0xFF3E7802),
+    val onboardingSkipBg: Color = Color.White.copy(alpha = 0.28f),
+    val onboardingSkipText: Color = onPrimary,
+    val onboardingPlayShadow: Color = Color(0xFFDDE5CF),
 ) {
     // Video player viewport colors
     val videoBg: Color = Color(0xFF0E120C)
     val videoFrame: Color = Color(0xFF1A2016)
     val videoTrack: Color = Color(0xFF343D2D)
-    val videoProgress: Color = Color(0xFFBDF51B)
-    val videoPauseBtn: Color = Color(0xFFBDF51B)
-    val videoPauseIcon: Color = Color(0xFF000000)
+    val videoProgress: Color = primary
+    val videoPauseBtn: Color = primary
+    val videoPauseIcon: Color = onPrimary
     val videoFrameLabel: Color = Color(0xFFD5DCCD)
     val videoText: Color = Color(0xFFFFFFFF)
 }
 
 enum class DropThemeStyle(val key: String, val isDarkDefault: Boolean) {
     LEMON(key = "lemon", isDarkDefault = false),
+    BLACK_LIME(key = "black_lime", isDarkDefault = false),
     DARK(key = "dark", isDarkDefault = false),
     DARK_CAMEL(key = "dark_camel", isDarkDefault = false),
     WARM_LIGHT(key = "warm_light", isDarkDefault = false),
@@ -110,7 +179,115 @@ val LemonDropColors =
         completedStripEnd = Color(0xFFDCF6A4),
     )
 
-// Unified single Lemon-Lime palette across all aliases
+val BlackLimeDropColors =
+    DropColors(
+        bg = Color(0xFFF4F5F1),
+        surface = Color(0xFFFFFFFF),
+        surface2 = Color(0xFFEEF0E9),
+        track = Color(0xFFE1E3DC),
+        border = Color(0xFFE1E3DC),
+        nav = Color(0xFFFFFFFF),
+        text = Color(0xFF080808),
+        textSecondary = Color(0xFF555555),
+        primary = Color(0xFFA6E900),
+        onPrimary = Color(0xFF080808),
+        primarySoft = Color(0xFFEAF6C8),
+        onPrimarySoft = Color(0xFF080808),
+        info = Color(0xFF3E6800),
+        infoContainer = Color(0xFFEAF6C8),
+        warning = Color(0xFF92400E),
+        warningContainer = Color(0xFFFEF3C7),
+        success = Color(0xFF3A7304),
+        successContainer = Color(0xFFE8F7C6),
+        error = Color(0xFFB91C1C),
+        errorContainer = Color(0xFFFCE8E8),
+        chartArchives = Color(0xFF8CC900),
+        chartMusic = Color(0xFF547E00),
+        chartImages = Color(0xFFA6E900),
+        chartApks = Color(0xFF181818),
+        chartOther = Color(0xFF555555),
+        isDark = false,
+        accentLimeDeep = Color(0xFF4F7A00),
+        limeStroke = Color(0xFF8CC900),
+        darkSurface = Color(0xFF080808),
+        onDarkSurface = Color(0xFFFFFFFF),
+        darkSurfaceMuted = Color(0xFFD4D7CE),
+        heroGradientTop = Color(0xFFF4F5F1),
+        heroGradientMid = Color(0xFFEEF0E9),
+        heroGradientBottom = Color(0xFFE5ECDA),
+        completedStripStart = Color(0xFFEEF7D2),
+        completedStripEnd = Color(0xFFDEF3A1),
+        isBlackLime = true,
+        secondaryLime = Color(0xFF8CC900),
+        secondaryBlack = Color(0xFF181818),
+        ctaContainer = Color(0xFF080808),
+        onCta = Color(0xFFFFFFFF),
+        ctaBorder = Color(0xFFA6E900),
+        ctaShadow = Color(0xFFA6E900),
+        brandHighlight = Color(0xFF8CC900),
+        headerBadgeBgStart = Color(0xFF181818),
+        headerBadgeBgEnd = Color(0xFF080808),
+        headerBadgeBorder = Color(0xFFA6E900).copy(alpha = 0.72f),
+        headerBadgeArrow = Color(0xFFFFFFFF),
+        headerBadgeTray = Color(0xFFA6E900),
+        headerSettingsBg = Color(0xFF080808),
+        headerSettingsTint = Color(0xFFFFFFFF),
+        headerSettingsBorder = Color(0xFFA6E900),
+        headerSettingsShadow = Color(0xFFA6E900),
+        navSurfaceBottom = Color(0xFFF9FAF7),
+        navIndicatorTop = Color(0xFF181818),
+        navIndicatorBottom = Color(0xFF080808),
+        navIndicatorBorder = Color(0xFFA6E900).copy(alpha = 0.85f),
+        navIndicatorShadow = Color(0xFFA6E900),
+        navSelectedTint = Color(0xFFA6E900),
+        navShowDividers = true,
+        showSectionAccentBar = true,
+        engineCardStart = Color(0xFFFFFFFF),
+        engineCardEnd = Color(0xFFFFFFFF),
+        engineCardBorder = Color(0xFFCDE988),
+        engineCornerWash = Color(0xFFA6E900).copy(alpha = 0.34f),
+        engineBoltBg = Color(0xFF080808),
+        engineBoltBorder = Color(0xFFA6E900),
+        engineBoltTint = Color(0xFFFFFFFF),
+        engineCheckBg = Color(0xFF8CC900),
+        actionPrimaryTileBg = Color(0xFF080808),
+        actionPrimaryTileTint = Color(0xFFFFFFFF),
+        actionSecondaryTileBg = Color(0xFF080808),
+        actionSecondaryTileTint = Color(0xFFFFFFFF),
+        actionNeutralTileBg = Color(0xFF080808),
+        actionNeutralTileTint = Color(0xFFFFFFFF),
+        tileCornerWash = Color(0xFFA6E900).copy(alpha = 0.36f),
+        chipSelectedContainer = Color(0xFF080808),
+        chipSelectedContent = Color(0xFFA6E900),
+        chipSelectedBorder = Color(0xFFA6E900),
+        circleActionBg = Color(0xFF080808),
+        circleActionContent = Color(0xFFA6E900),
+        circleActionBorder = Color(0xFFA6E900).copy(alpha = 0.85f),
+        completedStripBorder = Color(0xFF8CC900),
+        softBorderAccent = Color(0xFFCDE988),
+        darkSurfaceElevated = Color(0xFF181818),
+        darkSurfaceBorder = Color(0xFF2B2B2B),
+        darkSurfaceTrack = Color(0xFF262626),
+        sheetGlassTop = Color(0xFFFFFFFF),
+        sheetGlassMid = Color(0xFFF4F5F1),
+        sheetGlassBottom = Color(0xFFEEF0E9),
+        sheetBorderTop = Color.White,
+        sheetBorderMid = Color(0xFFA6E900).copy(alpha = 0.65f),
+        sheetBorderBottom = Color(0xFF8CC900).copy(alpha = 0.45f),
+        sheetGlowColor = Color(0xFFA6E900),
+        onboardingWaveBackStart = Color(0xFFE6F3C2),
+        onboardingWaveBackEnd = Color(0xFFD6EFA0),
+        onboardingWaveFrontStart = Color(0xFFEEF0E9),
+        onboardingWaveFrontEnd = Color(0xFFF4F5F1),
+        onboardingIconStart = Color(0xFF181818),
+        onboardingIconEnd = Color(0xFF080808),
+        onboardingIconShadow = Color(0xFFA6E900),
+        onboardingSkipBg = Color(0xFF080808).copy(alpha = 0.08f),
+        onboardingSkipText = Color(0xFF080808),
+        onboardingPlayShadow = Color(0xFFE1E3DC),
+    )
+
+// Unified single Lemon-Lime palette across legacy aliases
 val LightDropColors = LemonDropColors
 val DarkDropColors = LemonDropColors
 val DarkCamelDropColors = LemonDropColors
@@ -118,7 +295,10 @@ val WarmLightDropColors = LemonDropColors
 val ProvisionalTheme4Colors = LemonDropColors
 
 fun DropThemeStyle.palette(@Suppress("UNUSED_PARAMETER") highContrastDark: Boolean = false): DropColors =
-    LemonDropColors
+    when (this) {
+        DropThemeStyle.BLACK_LIME -> BlackLimeDropColors
+        else -> LemonDropColors
+    }
 
 object DropThemeResolver {
     const val MODE_FOLLOW_SYSTEM = 1
@@ -131,7 +311,11 @@ object DropThemeResolver {
         @Suppress("UNUSED_PARAMETER") isSystemInDarkTheme: Boolean,
         @Suppress("UNUSED_PARAMETER") preferredDarkStyle: DropThemeStyle = DropThemeStyle.LEMON,
         @Suppress("UNUSED_PARAMETER") preferredLightStyle: DropThemeStyle = DropThemeStyle.LEMON,
-    ): DropThemeStyle = DropThemeStyle.LEMON
+    ): DropThemeStyle =
+        when (selectedStyle) {
+            DropThemeStyle.BLACK_LIME -> DropThemeStyle.BLACK_LIME
+            else -> DropThemeStyle.LEMON
+        }
 }
 
 object DropDimens {

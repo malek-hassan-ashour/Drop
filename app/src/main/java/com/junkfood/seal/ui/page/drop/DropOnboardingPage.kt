@@ -119,7 +119,7 @@ fun DropOnboardingPage(
                 path = backWave,
                 brush =
                     Brush.verticalGradient(
-                        colors = listOf(Color(0xFF8BE216), Color(0xFF72C90C)),
+                        colors = listOf(colors.onboardingWaveBackStart, colors.onboardingWaveBackEnd),
                         startY = h * 0.54f,
                         endY = h,
                     ),
@@ -144,7 +144,7 @@ fun DropOnboardingPage(
                 path = frontWave,
                 brush =
                     Brush.verticalGradient(
-                        colors = listOf(Color(0xFFA7EF28), Color(0xFF8CE119)),
+                        colors = listOf(colors.onboardingWaveFrontStart, colors.onboardingWaveFrontEnd),
                         startY = h * 0.74f,
                         endY = h,
                     ),
@@ -165,7 +165,7 @@ fun DropOnboardingPage(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = Color.White.copy(alpha = 0.28f),
+                    color = colors.onboardingSkipBg,
                     modifier =
                         Modifier.clip(RoundedCornerShape(20.dp))
                             .clickable(onClick = onFinished)
@@ -174,7 +174,7 @@ fun DropOnboardingPage(
                     Text(
                         text = stringResource(R.string.drop_onboarding_skip),
                         style = MaterialTheme.typography.labelMedium,
-                        color = colors.onPrimary,
+                        color = colors.onboardingSkipText,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                     )
                 }
@@ -190,7 +190,9 @@ fun DropOnboardingPage(
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     rotate(degrees = -14f) {
                         drawOval(
-                            color = Color.White.copy(alpha = 0.85f),
+                            color =
+                                if (colors.isBlackLime) colors.primary.copy(alpha = 0.85f)
+                                else Color.White.copy(alpha = 0.85f),
                             topLeft = Offset(size.width * 0.04f, size.height * 0.25f),
                             size = Size(size.width * 0.92f, size.height * 0.50f),
                             style = Stroke(width = 1.8.dp.toPx()),
@@ -204,13 +206,13 @@ fun DropOnboardingPage(
                             .shadow(
                                 elevation = 16.dp,
                                 shape = RoundedCornerShape(30.dp),
-                                ambientColor = Color(0xFF3E7802),
-                                spotColor = Color(0xFF3E7802),
+                                ambientColor = colors.onboardingIconShadow,
+                                spotColor = colors.onboardingIconShadow,
                             )
                             .clip(RoundedCornerShape(30.dp))
                             .background(
                                 Brush.verticalGradient(
-                                    colors = listOf(Color(0xFFB4F329), Color(0xFF53AA05))
+                                    colors = listOf(colors.onboardingIconStart, colors.onboardingIconEnd)
                                 )
                             ),
                     contentAlignment = Alignment.Center,
@@ -239,9 +241,9 @@ fun DropOnboardingPage(
                                     join = StrokeJoin.Round,
                                 ),
                         )
-                        // White bottom tray bar
+                        // Bottom tray bar
                         drawRoundRect(
-                            color = Color.White,
+                            color = if (colors.isBlackLime) colors.primary else Color.White,
                             topLeft = Offset(w * 0.16f, h * 0.77f),
                             size = Size(w * 0.68f, strokePx * 1.05f),
                             cornerRadius = CornerRadius(strokePx, strokePx),
@@ -251,7 +253,7 @@ fun DropOnboardingPage(
                         val bx = w * 0.66f
                         val by = h * 0.52f
                         drawRoundRect(
-                            color = Color(0xFFBEF524),
+                            color = colors.primary,
                             topLeft = Offset(bx, by),
                             size = Size(badgeSize, badgeSize * 0.85f),
                             cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()),
@@ -263,7 +265,10 @@ fun DropOnboardingPage(
                                 lineTo(bx + badgeSize * 0.36f, by + badgeSize * 0.65f)
                                 close()
                             }
-                        drawPath(path = tri, color = Color.White)
+                        drawPath(
+                            path = tri,
+                            color = if (colors.isBlackLime) colors.onPrimary else Color.White,
+                        )
                     }
                 }
             }
@@ -319,11 +324,11 @@ fun DropOnboardingPage(
                             .rotate(-12f)
                             .padding(top = 6.dp, start = 4.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(Color(0xFFDDE5CF))
+                            .background(colors.onboardingPlayShadow)
                 )
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = Color.White,
+                    color = colors.surface,
                     shadowElevation = 14.dp,
                     modifier =
                         Modifier.size(72.dp)
@@ -336,7 +341,7 @@ fun DropOnboardingPage(
                         Icon(
                             imageVector = Icons.Filled.PlayArrow,
                             contentDescription = null,
-                            tint = Color(0xFF000000),
+                            tint = colors.text,
                             modifier = Modifier.size(34.dp),
                         )
                     }
@@ -397,7 +402,7 @@ fun DropOnboardingPage(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = stringResource(R.string.confirm),
-                            tint = Color.White,
+                            tint = if (colors.isBlackLime) colors.primary else Color.White,
                             modifier = Modifier.size(24.dp),
                         )
                     }

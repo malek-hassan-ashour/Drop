@@ -12,15 +12,17 @@ import com.junkfood.seal.R
 object DropLinks {
     const val OFFICIAL_WEBSITE_URL = "https://drop-website-one.vercel.app/"
     const val GITHUB_OWNER = "malekhassan384-ship-it"
-    const val GITHUB_REPO = "DROP_-Downloader-"
+    const val GITHUB_REPO = "Drop-Downloader-"
     const val DEVELOPER_GITHUB = "https://github.com/malekhassan384-ship-it"
-    const val REPOSITORY_URL = "https://github.com/malekhassan384-ship-it/DROP_-Downloader-"
-    const val RELEASES_URL = "https://github.com/malekhassan384-ship-it/DROP_-Downloader-/releases"
+    const val REPOSITORY_URL = "https://github.com/malekhassan384-ship-it/Drop-Downloader-"
+    const val RELEASES_URL = "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases"
     const val LATEST_RELEASE_URL =
-        "https://github.com/malekhassan384-ship-it/DROP_-Downloader-/releases/latest"
+        "https://github.com/malekhassan384-ship-it/Drop-Downloader-/releases/latest"
     const val LATEST_RELEASE_API_URL =
-        "https://api.github.com/repos/malekhassan384-ship-it/DROP_-Downloader-/releases/latest"
-    const val ISSUES_URL = "https://github.com/malekhassan384-ship-it/DROP_-Downloader-/issues"
+        "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases/latest"
+    const val RELEASES_API_URL =
+        "https://api.github.com/repos/malekhassan384-ship-it/Drop-Downloader-/releases"
+    const val ISSUES_URL = "https://github.com/malekhassan384-ship-it/Drop-Downloader-/issues"
     const val TELEGRAM_URL = "https://t.me/Sphin_88"
     const val SUPPORT_EMAIL = "malekhassan384@gmail.com"
     const val YTDLP_REPO_URL = "https://github.com/yt-dlp/yt-dlp"

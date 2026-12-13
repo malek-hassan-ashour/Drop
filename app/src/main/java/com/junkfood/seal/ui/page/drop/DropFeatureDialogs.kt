@@ -217,9 +217,13 @@ fun FavoritesDialog(
                                         shape = RoundedCornerShape(12.dp),
                                         colors =
                                             ButtonDefaults.buttonColors(
-                                                containerColor = colors.primary,
-                                                contentColor = colors.onPrimary,
+                                                containerColor = colors.ctaContainer,
+                                                contentColor = colors.onCta,
                                             ),
+                                        border =
+                                            if (colors.ctaBorder != Color.Transparent) {
+                                                BorderStroke(1.dp, colors.ctaBorder)
+                                            } else null,
                                         contentPadding =
                                             PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         modifier =
@@ -389,9 +393,13 @@ fun ClipboardHistoryDialog(
                                         shape = RoundedCornerShape(12.dp),
                                         colors =
                                             ButtonDefaults.buttonColors(
-                                                containerColor = colors.primary,
-                                                contentColor = colors.onPrimary,
+                                                containerColor = colors.ctaContainer,
+                                                contentColor = colors.onCta,
                                             ),
+                                        border =
+                                            if (colors.ctaBorder != Color.Transparent) {
+                                                BorderStroke(1.dp, colors.ctaBorder)
+                                            } else null,
                                         contentPadding =
                                             PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         modifier =
@@ -714,9 +722,13 @@ fun ScheduleDownloadDialog(
                 },
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.onPrimary,
+                        containerColor = colors.ctaContainer,
+                        contentColor = colors.onCta,
                     ),
+                border =
+                    if (colors.ctaBorder != Color.Transparent) {
+                        BorderStroke(1.25.dp, colors.ctaBorder)
+                    } else null,
                 modifier = Modifier.testTag("schedule_save_btn"),
             ) {
                 Text(

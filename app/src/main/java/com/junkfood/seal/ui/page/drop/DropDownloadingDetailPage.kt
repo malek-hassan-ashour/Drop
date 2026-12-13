@@ -605,7 +605,7 @@ fun DropDownloadingDetailPage(
                         shape = RoundedCornerShape(DropDimens.RadiusCard),
                         color = colors.darkSurface,
                         shadowElevation = 6.dp,
-                        border = BorderStroke(DropDimens.CardBorderWidth, Color(0xFF2B3027)),
+                        border = BorderStroke(DropDimens.CardBorderWidth, colors.darkSurfaceBorder),
                         modifier = Modifier.fillMaxWidth().testTag("download_detail_telemetry_box"),
                     ) {
                         Row(
@@ -663,7 +663,7 @@ fun DropDownloadingDetailPage(
                                 modifier =
                                     Modifier.width(1.dp)
                                         .height(36.dp)
-                                        .background(Color(0xFF2B3027))
+                                        .background(colors.darkSurfaceBorder)
                             )
 
                             Spacer(Modifier.width(16.dp))

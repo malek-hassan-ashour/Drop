@@ -100,8 +100,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -438,26 +441,29 @@ fun DropLogoBadge(
     modifier: Modifier = Modifier,
 ) {
     val colors = DropTheme.colors
+    val resolvedCornerRadius =
+        if (colors.isBlackLime && cornerRadius >= 20.dp) 14.dp else cornerRadius
+    val badgeShape = RoundedCornerShape(resolvedCornerRadius)
     Box(
         modifier =
             modifier
                 .size(size)
                 .shadow(
-                    elevation = 4.dp,
-                    shape = RoundedCornerShape(cornerRadius),
+                    elevation = if (colors.isBlackLime) 6.dp else 4.dp,
+                    shape = badgeShape,
                     ambientColor = colors.limeStroke,
                     spotColor = colors.limeStroke,
                 )
-                .clip(RoundedCornerShape(cornerRadius))
+                .clip(badgeShape)
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFFD5FA48), colors.primary)
+                        colors = listOf(colors.headerBadgeBgStart, colors.headerBadgeBgEnd)
                     )
                 )
                 .border(
-                    width = 0.8.dp,
-                    color = Color(0xFFE7FF96),
-                    shape = RoundedCornerShape(cornerRadius),
+                    width = if (colors.isBlackLime) 1.25.dp else 0.8.dp,
+                    color = colors.headerBadgeBorder,
+                    shape = badgeShape,
                 ),
         contentAlignment = Alignment.Center,
     ) {
@@ -476,7 +482,7 @@ fun DropLogoBadge(
                 }
             drawPath(
                 path = arrowPath,
-                color = colors.onPrimary,
+                color = colors.headerBadgeArrow,
                 style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
             // Tray base
@@ -489,7 +495,7 @@ fun DropLogoBadge(
                 }
             drawPath(
                 path = trayPath,
-                color = colors.onPrimary,
+                color = colors.headerBadgeTray,
                 style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
@@ -520,8 +526,49 @@ fun DropHomeTopHeader(
         ) {
             DropLogoBadge(size = 44.dp, cornerRadius = 22.dp)
             Column {
+                val annotatedTitle =
+                    remember(title, colors.isBlackLime, colors.brandHighlight, colors.text) {
+                        buildAnnotatedString {
+                            if (colors.isBlackLime && title.startsWith("Drop", ignoreCase = true)) {
+                                withStyle(
+                                    SpanStyle(
+                                        color = colors.brandHighlight,
+                                        fontWeight = FontWeight.ExtraBold,
+                                    )
+                                ) {
+                                    append(title.substring(0, 4))
+                                }
+                                append(title.substring(4))
+                            } else {
+                                append(title)
+                            }
+                        }
+                    }
+                val annotatedSubtitle =
+                    remember(subtitle, colors.isBlackLime, colors.secondaryLime) {
+                        buildAnnotatedString {
+                            if (colors.isBlackLime && subtitle.contains("•")) {
+                                val parts = subtitle.split("•")
+                                parts.forEachIndexed { index, part ->
+                                    append(part)
+                                    if (index < parts.lastIndex) {
+                                        withStyle(
+                                            SpanStyle(
+                                                color = colors.secondaryLime,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        ) {
+                                            append("•")
+                                        }
+                                    }
+                                }
+                            } else {
+                                append(subtitle)
+                            }
+                        }
+                    }
                 Text(
-                    text = title,
+                    text = annotatedTitle,
                     style =
                         MaterialTheme.typography.titleMedium.copy(
                             fontSize = 18.sp,
@@ -532,7 +579,7 @@ fun DropHomeTopHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = subtitle,
+                    text = annotatedSubtitle,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = colors.textSecondary,
                     maxLines = 1,
@@ -549,15 +596,29 @@ fun DropHomeTopHeader(
                 Modifier.size(DropDimens.TouchTarget)
                     .dropPressScale(settingsInteraction, pressedScale = 0.90f)
                     .padding(3.dp)
+                    .then(
+                        if (colors.headerSettingsShadow != Color.Transparent) {
+                            Modifier.shadow(
+                                elevation = 6.dp,
+                                shape = CircleShape,
+                                ambientColor = colors.headerSettingsShadow,
+                                spotColor = colors.headerSettingsShadow,
+                            )
+                        } else Modifier
+                    )
                     .clip(CircleShape)
-                    .background(colors.surface)
-                    .border(DropDimens.CardBorderWidth, colors.border, CircleShape)
+                    .background(colors.headerSettingsBg)
+                    .border(
+                        if (colors.isBlackLime) 1.25.dp else DropDimens.CardBorderWidth,
+                        colors.headerSettingsBorder,
+                        CircleShape,
+                    )
                     .testTag("header_settings_btn"),
         ) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = stringResource(R.string.settings),
-                tint = colors.text,
+                tint = colors.headerSettingsTint,
                 modifier = Modifier.size(21.dp),
             )
         }
@@ -607,15 +668,29 @@ fun DropTopHeader(
                         Modifier.size(DropDimens.TouchTarget)
                             .dropPressScale(settingsInteraction, pressedScale = 0.90f)
                             .padding(3.dp)
+                            .then(
+                                if (colors.headerSettingsShadow != Color.Transparent) {
+                                    Modifier.shadow(
+                                        elevation = 6.dp,
+                                        shape = CircleShape,
+                                        ambientColor = colors.headerSettingsShadow,
+                                        spotColor = colors.headerSettingsShadow,
+                                    )
+                                } else Modifier
+                            )
                             .clip(CircleShape)
-                            .background(colors.surface)
-                            .border(DropDimens.CardBorderWidth, colors.border, CircleShape)
+                            .background(colors.headerSettingsBg)
+                            .border(
+                                if (colors.isBlackLime) 1.25.dp else DropDimens.CardBorderWidth,
+                                colors.headerSettingsBorder,
+                                CircleShape,
+                            )
                             .testTag("header_settings_btn"),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings),
-                        tint = colors.text,
+                        tint = colors.headerSettingsTint,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -734,7 +809,7 @@ fun DropMiniAudioBar(
         color = colors.darkSurface,
         shape = RoundedCornerShape(DropDimens.RadiusCard),
         shadowElevation = 8.dp,
-        border = BorderStroke(DropDimens.CardBorderWidth, Color(0xFF2B3027)),
+        border = BorderStroke(DropDimens.CardBorderWidth, colors.darkSurfaceBorder),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -748,7 +823,7 @@ fun DropMiniAudioBar(
                             .clip(CircleShape)
                             .background(
                                 Brush.linearGradient(
-                                    colors = listOf(Color(0xFFC9FA2D), colors.primary)
+                                    colors = listOf(colors.primary, colors.limeStroke)
                                 )
                             ),
                     contentAlignment = Alignment.Center,
@@ -773,7 +848,7 @@ fun DropMiniAudioBar(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (audioState.isPlaying) {
-                            DropLivePulseDot(color = colors.primary, size = 5.dp)
+                            DropLivePulseDot(color = colors.primary, size = 5.5.dp)
                         }
                         Text(
                             text = stringResource(R.string.drop_audio_now_playing),
@@ -790,8 +865,8 @@ fun DropMiniAudioBar(
                             .dropPressScale(playBtnInteraction, pressedScale = 0.88f)
                             .padding(4.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF23281F))
-                            .border(0.8.dp, Color(0xFF333B2E), CircleShape)
+                            .background(colors.darkSurfaceElevated)
+                            .border(0.8.dp, colors.darkSurfaceBorder, CircleShape)
                             .testTag("mini_audio_play_pause"),
                 ) {
                     Icon(
@@ -810,7 +885,7 @@ fun DropMiniAudioBar(
                     modifier =
                         Modifier.fillMaxWidth()
                             .height(2.5.dp)
-                            .background(Color(0xFF242A20))
+                            .background(colors.darkSurfaceTrack)
                 ) {
                     Box(
                         modifier =
@@ -898,7 +973,7 @@ fun DropNavigationScaffold(
                             Modifier.fillMaxSize()
                                 .background(
                                     Brush.verticalGradient(
-                                        colors = listOf(Color.White, Color(0xFFF9FAF7))
+                                        colors = listOf(colors.nav, colors.navSurfaceBottom)
                                     )
                                 )
                                 .padding(horizontal = 6.dp, vertical = 6.dp)
@@ -918,7 +993,20 @@ fun DropNavigationScaffold(
                                 label = "nav_sliding_pill_offset",
                             )
 
-                        // Gliding Luminous Lime Indicator Pill
+                        if (colors.navShowDividers) {
+                            for (slot in 1 until tabs.size) {
+                                Box(
+                                    modifier =
+                                        Modifier.offset(x = slotWidth * slot)
+                                            .width(1.dp)
+                                            .height(26.dp)
+                                            .align(Alignment.CenterStart)
+                                            .background(colors.border)
+                                )
+                            }
+                        }
+
+                        // Gliding Active Indicator Pill
                         Box(
                             modifier =
                                 Modifier.offset(x = indicatorOffset)
@@ -926,20 +1014,24 @@ fun DropNavigationScaffold(
                                     .fillMaxHeight()
                                     .padding(horizontal = 2.dp)
                                     .shadow(
-                                        elevation = 4.dp,
+                                        elevation = 5.dp,
                                         shape = RoundedCornerShape(28.dp),
-                                        ambientColor = colors.limeStroke,
-                                        spotColor = colors.limeStroke,
+                                        ambientColor = colors.navIndicatorShadow,
+                                        spotColor = colors.navIndicatorShadow,
                                     )
                                     .clip(RoundedCornerShape(28.dp))
                                     .background(
                                         Brush.verticalGradient(
-                                            colors = listOf(Color(0xFFC9FA2D), colors.primary)
+                                            colors =
+                                                listOf(
+                                                    colors.navIndicatorTop,
+                                                    colors.navIndicatorBottom,
+                                                )
                                         )
                                     )
                                     .border(
-                                        width = 0.8.dp,
-                                        color = Color(0xFF8BE216).copy(alpha = 0.45f),
+                                        width = if (colors.isBlackLime) 1.dp else 0.8.dp,
+                                        color = colors.navIndicatorBorder,
                                         shape = RoundedCornerShape(28.dp),
                                     )
                         )
@@ -955,7 +1047,8 @@ fun DropNavigationScaffold(
                                 val contentTint by
                                     animateColorAsState(
                                         targetValue =
-                                            if (selected) colors.onPrimary else colors.textSecondary,
+                                            if (selected) colors.navSelectedTint
+                                            else colors.textSecondary,
                                         animationSpec = tween(durationMillis = 180),
                                         label = "nav_tab_tint",
                                     )
@@ -997,7 +1090,8 @@ fun DropNavigationScaffold(
                                                 selected = selected,
                                                 tint = contentTint,
                                                 cutoutColor =
-                                                    if (selected) colors.primary else colors.nav,
+                                                    if (selected) colors.navIndicatorBottom
+                                                    else colors.nav,
                                                 contentDescription = stringResource(tab.labelRes),
                                                 isDownloading = activeDownloadCount > 0,
                                                 modifier =
@@ -1009,21 +1103,31 @@ fun DropNavigationScaffold(
                                             if (
                                                 tab == DropTab.DOWNLOADS && activeDownloadCount > 0
                                             ) {
+                                                val badgeBg =
+                                                    when {
+                                                        selected && colors.isBlackLime -> colors.primary
+                                                        selected -> colors.darkSurface
+                                                        else -> colors.primary
+                                                    }
+                                                val badgeFg =
+                                                    when {
+                                                        selected && colors.isBlackLime -> colors.onPrimary
+                                                        selected -> colors.primary
+                                                        else -> colors.onPrimary
+                                                    }
+                                                val badgeBorder =
+                                                    when {
+                                                        selected && colors.isBlackLime -> colors.surface
+                                                        selected -> colors.primary
+                                                        else -> colors.surface
+                                                    }
                                                 Box(
                                                     modifier =
                                                         Modifier.offset(x = 7.dp, y = (-3).dp)
                                                             .size(16.dp)
                                                             .clip(CircleShape)
-                                                            .background(
-                                                                if (selected) colors.darkSurface
-                                                                else colors.primary
-                                                            )
-                                                            .border(
-                                                                1.dp,
-                                                                if (selected) colors.primary
-                                                                else colors.surface,
-                                                                CircleShape,
-                                                            ),
+                                                            .background(badgeBg)
+                                                            .border(1.dp, badgeBorder, CircleShape),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     Text(
@@ -1036,9 +1140,7 @@ fun DropNavigationScaffold(
                                                                 fontWeight = FontWeight.Bold,
                                                                 fontFeatureSettings = "tnum",
                                                             ),
-                                                        color =
-                                                            if (selected) colors.primary
-                                                            else colors.onPrimary,
+                                                        color = badgeFg,
                                                         maxLines = 1,
                                                     )
                                                 }
@@ -1104,10 +1206,10 @@ fun DropNavigationScaffold(
                                         tab = tab,
                                         selected = selected,
                                         tint =
-                                            if (selected) colors.onPrimary
+                                            if (selected) colors.navSelectedTint
                                             else colors.textSecondary,
                                         cutoutColor =
-                                            if (selected) colors.primary else colors.nav,
+                                            if (selected) colors.navIndicatorBottom else colors.nav,
                                         contentDescription = stringResource(tab.labelRes),
                                         isDownloading = activeDownloadCount > 0,
                                     )
@@ -1117,8 +1219,9 @@ fun DropNavigationScaffold(
                                     tab = tab,
                                     selected = selected,
                                     tint =
-                                        if (selected) colors.onPrimary else colors.textSecondary,
-                                    cutoutColor = if (selected) colors.primary else colors.nav,
+                                        if (selected) colors.navSelectedTint else colors.textSecondary,
+                                    cutoutColor =
+                                        if (selected) colors.navIndicatorBottom else colors.nav,
                                     contentDescription = stringResource(tab.labelRes),
                                     isDownloading = activeDownloadCount > 0,
                                 )
@@ -1127,9 +1230,9 @@ fun DropNavigationScaffold(
                         label = { Text(stringResource(tab.labelRes)) },
                         colors =
                             NavigationRailItemDefaults.colors(
-                                selectedIconColor = colors.onPrimary,
+                                selectedIconColor = colors.navSelectedTint,
                                 selectedTextColor = colors.text,
-                                indicatorColor = colors.primary,
+                                indicatorColor = colors.navIndicatorBottom,
                                 unselectedIconColor = colors.textSecondary,
                                 unselectedTextColor = colors.textSecondary,
                             ),

@@ -166,7 +166,8 @@ fun AboutPage(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(22.dp),
-                                color = Color.Black,
+                                color = Color.White,
+                                border = BorderStroke(DropDimens.CardBorderWidth, colors.border),
                                 modifier = Modifier.size(84.dp),
                             ) {
                                 Image(

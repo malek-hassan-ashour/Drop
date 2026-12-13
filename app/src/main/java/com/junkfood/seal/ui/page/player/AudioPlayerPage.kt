@@ -482,12 +482,12 @@ fun AudioPlayerPage(
                                             .shadow(
                                                 elevation = 6.dp,
                                                 shape = CircleShape,
-                                                ambientColor = colors.limeStroke,
-                                                spotColor = colors.limeStroke,
+                                                ambientColor = colors.ctaShadow,
+                                                spotColor = colors.ctaShadow,
                                             )
                                             .clip(CircleShape)
-                                            .background(colors.primary)
-                                            .border(1.dp, colors.limeStroke, CircleShape)
+                                            .background(colors.circleActionBg)
+                                            .border(1.25.dp, colors.circleActionBorder, CircleShape)
                                             .clickable { audioController.togglePlayPause() }
                                             .testTag("audio_play_pause_btn"),
                                     contentAlignment = Alignment.Center,
@@ -499,7 +499,7 @@ fun AudioPlayerPage(
                                         contentDescription =
                                             if (playerState.isPlaying) stringResource(R.string.drop_pause)
                                             else stringResource(R.string.drop_action_play),
-                                        tint = colors.onPrimary,
+                                        tint = colors.circleActionContent,
                                         modifier = Modifier.size(34.dp),
                                     )
                                 }
@@ -667,7 +667,16 @@ fun AudioPlayerPage(
                                     Modifier.size(38.dp)
                                         .clip(CircleShape)
                                         .background(
-                                            if (isCurrent) colors.primary else colors.surface2
+                                            if (isCurrent) colors.circleActionBg else colors.surface2
+                                        )
+                                        .then(
+                                            if (isCurrent) {
+                                                Modifier.border(
+                                                    1.dp,
+                                                    colors.circleActionBorder,
+                                                    CircleShape,
+                                                )
+                                            } else Modifier
                                         ),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -676,7 +685,7 @@ fun AudioPlayerPage(
                                         if (isCurrent) Icons.Outlined.GraphicEq
                                         else Icons.Outlined.MusicNote,
                                     contentDescription = null,
-                                    tint = colors.text,
+                                    tint = if (isCurrent) colors.circleActionContent else colors.text,
                                     modifier = Modifier.size(18.dp),
                                 )
                             }

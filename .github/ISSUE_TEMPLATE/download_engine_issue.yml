@@ -1,0 +1,74 @@
+name: Download Engine Issue
+description: Report a yt-dlp, FFmpeg, aria2c, stream extraction, or format merging error
+title: "[Engine]: "
+labels: [ engine, bug, new issue ]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Pre-submission Checklist
+      description: Please verify these items before submitting an extraction or download engine report.
+      options:
+        - label: I ran **Update Download Engine** in DROP Settings and retried.
+          required: true
+        - label: I confirmed the site is listed in [yt-dlp Supported Sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
+          required: true
+        - label: I removed any personal cookies, tokens, or private URLs from the pasted log.
+          required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: DROP Downloader Version
+      placeholder: "e.g. v1.1.0 (200000152)"
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: Android Version & Device
+      placeholder: "e.g. Android 15 (API 35), Pixel 8"
+    validations:
+      required: true
+
+  - type: input
+    id: engine_version
+    attributes:
+      label: Installed yt-dlp Engine Version
+      placeholder: "Shown in Settings -> Engine"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: download_mode
+    attributes:
+      label: Download Mode
+      options:
+        - General video download
+        - Save as audio (MP3 / M4A / Opus / FLAC)
+        - Playlist download
+        - Scheduled background download
+        - Custom command template
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce & Sample Public URL
+      placeholder: |
+        1. Paste URL ...
+        2. Select format/preset ...
+        3. Start download and observe failure
+    validations:
+      required: true
+
+  - type: textarea
+    id: error_log
+    attributes:
+      label: Error Log / Output
+      description: Copy the error report directly from DROP (redact sensitive cookies/headers).
+      render: shell
+    validations:
+      required: true

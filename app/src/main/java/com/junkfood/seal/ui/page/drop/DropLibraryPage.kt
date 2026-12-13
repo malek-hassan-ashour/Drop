@@ -967,19 +967,19 @@ private fun SubTabChip(
     val interactionSource = remember { MutableInteractionSource() }
     val chipBg by
         animateColorAsState(
-            targetValue = if (selected) colors.primary else colors.surface,
+            targetValue = if (selected) colors.chipSelectedContainer else colors.surface,
             animationSpec = tween(180),
             label = "subtab_bg",
         )
     val chipBorder by
         animateColorAsState(
-            targetValue = if (selected) colors.limeStroke else colors.border,
+            targetValue = if (selected) colors.chipSelectedBorder else colors.border,
             animationSpec = tween(180),
             label = "subtab_border",
         )
     val labelColor by
         animateColorAsState(
-            targetValue = if (selected) colors.onPrimary else colors.text,
+            targetValue = if (selected) colors.chipSelectedContent else colors.text,
             animationSpec = tween(180),
             label = "subtab_text",
         )

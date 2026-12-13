@@ -14,6 +14,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.App.Companion.context
 import com.junkfood.seal.player.PlaybackActivityTracker
+import com.junkfood.seal.ui.common.LocalDropThemeStyle
 import com.junkfood.seal.ui.common.Route
 import com.junkfood.seal.ui.common.SettingsProvider
 import com.junkfood.seal.ui.page.AppEntry
@@ -51,7 +52,11 @@ class MainActivity : AppCompatActivity() {
                 val windowSizeClass = calculateWindowSizeClass(this)
                 val shortcutRoute = pendingShortcutRoute.collectAsStateWithLifecycle().value
                 SettingsProvider(windowWidthSizeClass = windowSizeClass.widthSizeClass) {
-                    DropTheme(darkTheme = false, isHighContrastModeEnabled = false) {
+                    DropTheme(
+                        darkTheme = false,
+                        isHighContrastModeEnabled = false,
+                        themeStyle = LocalDropThemeStyle.current,
+                    ) {
                         AppEntry(
                             dialogViewModel = dialogViewModel,
                             pendingShortcutRoute = shortcutRoute,

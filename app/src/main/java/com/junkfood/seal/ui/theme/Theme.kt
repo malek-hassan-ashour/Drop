@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextDirection
 import com.google.android.material.color.MaterialColors
+import com.junkfood.seal.ui.common.LocalDropThemeStyle
 import com.junkfood.seal.ui.common.LocalFixedColorRoles
 
 fun Color.applyOpacity(enabled: Boolean): Color {
@@ -34,8 +35,8 @@ fun Color.harmonizeWithPrimary(): Color =
 
 fun DropColors.toMaterialColorScheme(): ColorScheme {
     return lightColorScheme(
-        primary = primary,
-        onPrimary = onPrimary,
+        primary = ctaContainer,
+        onPrimary = onCta,
         primaryContainer = primarySoft,
         onPrimaryContainer = onPrimarySoft,
         secondary = accentLimeDeep,
@@ -69,8 +70,8 @@ fun DropColors.toMaterialColorScheme(): ColorScheme {
 @Composable
 fun DropTheme(
     @Suppress("UNUSED_PARAMETER") darkTheme: Boolean = false,
-    @Suppress("UNUSED_PARAMETER") isHighContrastModeEnabled: Boolean = false,
-    @Suppress("UNUSED_PARAMETER") themeStyle: DropThemeStyle? = DropThemeStyle.LEMON,
+    isHighContrastModeEnabled: Boolean = false,
+    themeStyle: DropThemeStyle? = null,
     @Suppress("UNUSED_PARAMETER") isDynamicColorEnabled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -85,7 +86,14 @@ fun DropTheme(
         }
     }
 
-    val dropColors = LemonDropColors
+    val selectedStyle = themeStyle ?: LocalDropThemeStyle.current
+    val resolvedStyle =
+        DropThemeResolver.resolveEffectiveStyle(
+            selectedStyle = selectedStyle,
+            darkThemeMode = DropThemeResolver.MODE_LIGHT,
+            isSystemInDarkTheme = false,
+        )
+    val dropColors = resolvedStyle.palette(highContrastDark = isHighContrastModeEnabled)
     val colorScheme = dropColors.toMaterialColorScheme()
 
     val textStyle =
@@ -103,6 +111,7 @@ fun DropTheme(
 
     CompositionLocalProvider(
         LocalDropColors provides dropColors,
+        LocalDropThemeStyle provides resolvedStyle,
         LocalFixedColorRoles provides fixedRoles,
         LocalTextStyle provides textStyle,
     ) {

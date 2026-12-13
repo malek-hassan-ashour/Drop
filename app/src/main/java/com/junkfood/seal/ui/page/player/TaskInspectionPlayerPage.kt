@@ -20,6 +20,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -1449,7 +1450,16 @@ fun TaskInspectionPlayerPage(
                                         Modifier.size(42.dp)
                                             .clip(CircleShape)
                                             .background(
-                                                if (isCurrent) colors.primary else colors.primarySoft
+                                                if (isCurrent) colors.circleActionBg else colors.primarySoft
+                                            )
+                                            .then(
+                                                if (isCurrent) {
+                                                    Modifier.border(
+                                                        1.dp,
+                                                        colors.circleActionBorder,
+                                                        CircleShape,
+                                                    )
+                                                } else Modifier
                                             ),
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -1458,7 +1468,9 @@ fun TaskInspectionPlayerPage(
                                             if (isCurrent) Icons.Filled.Pause
                                             else Icons.Filled.PlayArrow,
                                         contentDescription = null,
-                                        tint = colors.onPrimary,
+                                        tint =
+                                            if (isCurrent) colors.circleActionContent
+                                            else colors.onPrimarySoft,
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {

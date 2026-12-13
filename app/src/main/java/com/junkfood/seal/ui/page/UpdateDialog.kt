@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Update
@@ -28,14 +29,17 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -46,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.theme.DropDimens
 import com.junkfood.seal.ui.theme.DropTheme
@@ -61,13 +66,16 @@ fun DropUpdateAvailableDialog(
     releaseNotes: String,
     onUpdateNow: () -> Unit,
     onLater: () -> Unit,
+    downloadStatus: UpdateUtil.DownloadStatus = UpdateUtil.DownloadStatus.NotYet,
+    onInstallReady: (() -> Unit)? = null,
+    onOpenReleases: (() -> Unit)? = null,
 ) {
     val colors = DropTheme.colors
-    val isDark = colors.isDark || isSystemInDarkTheme()
+    val isDark = colors.isDark
 
     val containerBg = if (isDark) colors.darkSurface else colors.surface
-    val cardBorder = if (isDark) Color(0xFF2B3126) else colors.border
-    val secondarySurface = if (isDark) Color(0xFF1F251B) else colors.surface2
+    val cardBorder = if (isDark) colors.darkSurfaceBorder else colors.border
+    val secondarySurface = if (isDark) colors.darkSurfaceElevated else colors.surface2
     val titleColor = if (isDark) colors.onDarkSurface else colors.text
     val bodyColor = if (isDark) colors.darkSurfaceMuted else colors.textSecondary
     val latestBadgeBg = if (isDark) colors.primary.copy(alpha = 0.18f) else colors.primarySoft
@@ -238,51 +246,249 @@ fun DropUpdateAvailableDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
-                        onClick = onUpdateNow,
-                        shape = RoundedCornerShape(DropDimens.RadiusButton),
-                        colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = colors.primary,
-                                contentColor = colors.onPrimary,
-                            ),
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .height(DropDimens.SecondaryButtonHeight)
-                                .testTag("update_confirm_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Language,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.drop_update_now),
-                            style =
-                                MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Bold
-                                ),
-                        )
-                    }
+                    when (downloadStatus) {
+                        is UpdateUtil.DownloadStatus.Progress -> {
+                            Text(
+                                text =
+                                    stringResource(
+                                        R.string.drop_update_downloading_percent,
+                                        downloadStatus.percent,
+                                    ),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = titleColor,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
+                            )
+                            LinearProgressIndicator(
+                                progress = { (downloadStatus.percent / 100f).coerceIn(0f, 1f) },
+                                color = colors.primary,
+                                trackColor = secondarySurface,
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(8.dp)
+                                        .clip(RoundedCornerShape(DropDimens.RadiusPill))
+                                        .testTag("update_download_progress"),
+                            )
+                            OutlinedButton(
+                                onClick = onLater,
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                border = BorderStroke(DropDimens.CardBorderWidth, cardBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = titleColor),
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.ActionButtonHeight)
+                                        .testTag("update_later_button"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.drop_update_hide),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                )
+                            }
+                        }
 
-                    OutlinedButton(
-                        onClick = onLater,
-                        shape = RoundedCornerShape(DropDimens.RadiusButton),
-                        border = BorderStroke(DropDimens.CardBorderWidth, cardBorder),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = titleColor),
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .height(DropDimens.ActionButtonHeight)
-                                .testTag("update_later_button"),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.drop_reminder_later),
-                            style =
-                                MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Medium
-                                ),
-                        )
+                        UpdateUtil.DownloadStatus.Verifying -> {
+                            Text(
+                                text = stringResource(R.string.drop_update_verifying),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = titleColor,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
+                            )
+                            LinearProgressIndicator(
+                                color = colors.primary,
+                                trackColor = secondarySurface,
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(8.dp)
+                                        .clip(RoundedCornerShape(DropDimens.RadiusPill))
+                                        .testTag("update_download_verifying"),
+                            )
+                        }
+
+                        is UpdateUtil.DownloadStatus.Finished -> {
+                            Text(
+                                text = stringResource(R.string.drop_update_ready_to_install),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.accentLimeDeep,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
+                            )
+                            Button(
+                                onClick = { onInstallReady?.invoke() },
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = colors.ctaContainer,
+                                        contentColor = colors.onCta,
+                                    ),
+                                border =
+                                    if (colors.ctaBorder != Color.Transparent) {
+                                        BorderStroke(1.25.dp, colors.ctaBorder)
+                                    } else null,
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.SecondaryButtonHeight)
+                                        .testTag("update_install_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.drop_update_install),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onLater,
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                border = BorderStroke(DropDimens.CardBorderWidth, cardBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = titleColor),
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.ActionButtonHeight)
+                                        .testTag("update_later_button"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.drop_reminder_later),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                )
+                            }
+                        }
+
+                        is UpdateUtil.DownloadStatus.Failed -> {
+                            Text(
+                                text = stringResource(downloadStatus.errorMessageRes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth().testTag("update_download_error"),
+                            )
+                            Button(
+                                onClick = onUpdateNow,
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = colors.ctaContainer,
+                                        contentColor = colors.onCta,
+                                    ),
+                                border =
+                                    if (colors.ctaBorder != Color.Transparent) {
+                                        BorderStroke(1.25.dp, colors.ctaBorder)
+                                    } else null,
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.SecondaryButtonHeight)
+                                        .testTag("update_confirm_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.drop_retry),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                )
+                            }
+                            if (onOpenReleases != null) {
+                                OutlinedButton(
+                                    onClick = onOpenReleases,
+                                    shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                    border = BorderStroke(DropDimens.CardBorderWidth, cardBorder),
+                                    colors =
+                                        ButtonDefaults.outlinedButtonColors(
+                                            contentColor = titleColor
+                                        ),
+                                    modifier =
+                                        Modifier.fillMaxWidth()
+                                            .height(DropDimens.ActionButtonHeight)
+                                            .testTag("update_open_releases_button"),
+                                ) {
+                                    Text(text = stringResource(R.string.drop_update_open_releases))
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = onLater,
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                border = BorderStroke(DropDimens.CardBorderWidth, cardBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = titleColor),
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.ActionButtonHeight)
+                                        .testTag("update_later_button"),
+                            ) {
+                                Text(text = stringResource(R.string.drop_reminder_later))
+                            }
+                        }
+
+                        UpdateUtil.DownloadStatus.NotYet -> {
+                            Button(
+                                onClick = onUpdateNow,
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = colors.ctaContainer,
+                                        contentColor = colors.onCta,
+                                    ),
+                                border =
+                                    if (colors.ctaBorder != Color.Transparent) {
+                                        BorderStroke(1.25.dp, colors.ctaBorder)
+                                    } else null,
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.SecondaryButtonHeight)
+                                        .testTag("update_confirm_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.drop_update_now),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = onLater,
+                                shape = RoundedCornerShape(DropDimens.RadiusButton),
+                                border = BorderStroke(DropDimens.CardBorderWidth, cardBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = titleColor),
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .height(DropDimens.ActionButtonHeight)
+                                        .testTag("update_later_button"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.drop_reminder_later),
+                                    style =
+                                        MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -295,15 +501,24 @@ fun UpdateDialog(onDismissRequest: () -> Unit, release: UpdateUtil.Release) {
     val context = LocalContext.current
     val installedVersion = UpdateUtil.getInstalledVersionName(context)
     val latestVersion = UpdateUtil.formatDisplayVersion(release.tagName ?: release.name)
+    val downloadStatus by UpdateManager.downloadState.collectAsStateWithLifecycle()
 
     DropUpdateAvailableDialog(
         installedVersion = installedVersion,
         latestVersion = latestVersion,
         releaseNotes = release.body.orEmpty().trim(),
+        downloadStatus = downloadStatus,
         onUpdateNow = {
-            UpdateManager.onUpdateNowClicked()
-            onDismissRequest()
-            SafeIntentUtil.openExternalUrl(context, DropLinks.OFFICIAL_WEBSITE_URL)
+            UpdateManager.startUpdateDownload(context, release)
+        },
+        onInstallReady = {
+            UpdateUtil.installLatestApk(context)
+        },
+        onOpenReleases = {
+            SafeIntentUtil.openExternalUrl(
+                context,
+                release.htmlUrl?.takeIf { it.isNotBlank() } ?: DropLinks.RELEASES_URL,
+            )
         },
         onLater = {
             UpdateManager.onLaterClicked(release)
@@ -319,9 +534,9 @@ fun DropUpdateErrorDialog(
     onDismiss: () -> Unit,
 ) {
     val colors = DropTheme.colors
-    val isDark = colors.isDark || isSystemInDarkTheme()
+    val isDark = colors.isDark
     val containerBg = if (isDark) colors.darkSurface else colors.surface
-    val cardBorder = if (isDark) Color(0xFF2B3126) else colors.border
+    val cardBorder = if (isDark) colors.darkSurfaceBorder else colors.border
     val titleColor = if (isDark) colors.onDarkSurface else colors.text
     val bodyColor = if (isDark) colors.darkSurfaceMuted else colors.textSecondary
 
@@ -397,9 +612,13 @@ fun DropUpdateErrorDialog(
                         shape = RoundedCornerShape(DropDimens.RadiusButton),
                         colors =
                             ButtonDefaults.buttonColors(
-                                containerColor = colors.primary,
-                                contentColor = colors.onPrimary,
+                                containerColor = colors.ctaContainer,
+                                contentColor = colors.onCta,
                             ),
+                        border =
+                            if (colors.ctaBorder != Color.Transparent) {
+                                BorderStroke(1.25.dp, colors.ctaBorder)
+                            } else null,
                         modifier =
                             Modifier.fillMaxWidth()
                                 .height(DropDimens.SecondaryButtonHeight)

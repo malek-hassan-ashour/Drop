@@ -242,17 +242,26 @@ fun EngineInfoPage(onNavigateBack: () -> Unit) {
                                         .shadow(
                                             elevation = 14.dp,
                                             shape = CircleShape,
-                                            ambientColor = colors.limeStroke,
-                                            spotColor = colors.limeStroke,
+                                            ambientColor = colors.ctaShadow,
+                                            spotColor = colors.ctaShadow,
                                         )
                                         .clip(CircleShape)
                                         .background(
                                             Brush.linearGradient(
                                                 colors =
-                                                    if (engineHealthy)
-                                                        listOf(Color(0xFFA7F11B), Color(0xFF7BD612))
-                                                    else listOf(colors.error, colors.error)
+                                                    if (engineHealthy) {
+                                                        if (colors.isBlackLime) {
+                                                            listOf(colors.secondaryBlack, colors.darkSurface)
+                                                        } else {
+                                                            listOf(colors.primary, colors.limeStroke)
+                                                        }
+                                                    } else listOf(colors.error, colors.error)
                                             )
+                                        )
+                                        .then(
+                                            if (engineHealthy && colors.isBlackLime) {
+                                                Modifier.border(1.5.dp, colors.primary, CircleShape)
+                                            } else Modifier
                                         ),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -261,7 +270,9 @@ fun EngineInfoPage(onNavigateBack: () -> Unit) {
                                         if (engineHealthy) Icons.Filled.Check
                                         else Icons.Outlined.WarningAmber,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint =
+                                        if (engineHealthy && colors.isBlackLime) colors.primary
+                                        else Color.White,
                                     modifier = Modifier.size(34.dp),
                                 )
                             }
@@ -456,9 +467,13 @@ fun EngineInfoPage(onNavigateBack: () -> Unit) {
                     shape = RoundedCornerShape(DropDimens.RadiusButton),
                     colors =
                         ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary,
+                            containerColor = colors.ctaContainer,
+                            contentColor = colors.onCta,
                         ),
+                    border =
+                        if (colors.ctaBorder != Color.Transparent) {
+                            BorderStroke(1.5.dp, colors.ctaBorder)
+                        } else null,
                     elevation =
                         ButtonDefaults.buttonElevation(
                             defaultElevation = 6.dp,
@@ -471,8 +486,8 @@ fun EngineInfoPage(onNavigateBack: () -> Unit) {
                             .shadow(
                                 elevation = 8.dp,
                                 shape = RoundedCornerShape(DropDimens.RadiusButton),
-                                ambientColor = colors.limeStroke.copy(alpha = 0.45f),
-                                spotColor = colors.limeStroke.copy(alpha = 0.45f),
+                                ambientColor = colors.ctaShadow.copy(alpha = 0.45f),
+                                spotColor = colors.ctaShadow.copy(alpha = 0.45f),
                             )
                             .testTag("engine_run_diagnostic_btn"),
                 ) {
@@ -480,7 +495,7 @@ fun EngineInfoPage(onNavigateBack: () -> Unit) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.5.dp,
-                            color = colors.onPrimary,
+                            color = colors.onCta,
                         )
                     } else {
                         Icon(

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -154,6 +155,15 @@ fun UpdatePage(onNavigateBack: () -> Unit) {
                         }
                     }
                     androidx.compose.material3.HorizontalDivider()
+                }
+                item {
+                    PreferenceItem(
+                        title = stringResource(R.string.drop_about_releases),
+                        description = stringResource(R.string.drop_about_releases_desc),
+                        icon = Icons.Outlined.NewReleases,
+                    ) {
+                        SafeIntentUtil.openExternalUrl(context, DropLinks.RELEASES_URL)
+                    }
                 }
                 item {
                     PreferenceItem(

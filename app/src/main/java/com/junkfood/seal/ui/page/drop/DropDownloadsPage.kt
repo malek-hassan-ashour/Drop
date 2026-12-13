@@ -627,7 +627,7 @@ fun DropDownloadsPage(
                                         Modifier.size(52.dp)
                                             .clip(CircleShape)
                                             .background(colors.primarySoft)
-                                            .border(1.dp, Color(0xFFD5F09E), CircleShape),
+                                            .border(1.dp, colors.softBorderAccent, CircleShape),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
@@ -746,8 +746,8 @@ fun DropDownloadsPage(
                     },
                     colors =
                         ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary,
+                            containerColor = colors.ctaContainer,
+                            contentColor = colors.onCta,
                         ),
                 ) {
                     Text(stringResource(R.string.drop_retry))
@@ -838,8 +838,8 @@ fun DropDownloadsPage(
                     },
                     colors =
                         ButtonDefaults.buttonColors(
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary,
+                            containerColor = colors.ctaContainer,
+                            contentColor = colors.onCta,
                         ),
                 ) {
                     Text(stringResource(R.string.drop_retry))
@@ -1119,19 +1119,19 @@ private fun DownloadsFilterPill(
     val interactionSource = remember { MutableInteractionSource() }
     val pillBg by
         animateColorAsState(
-            targetValue = if (selected) colors.primary else colors.surface,
+            targetValue = if (selected) colors.chipSelectedContainer else colors.surface,
             animationSpec = tween(180),
             label = "filter_pill_bg",
         )
     val pillBorder by
         animateColorAsState(
-            targetValue = if (selected) colors.limeStroke else colors.border,
+            targetValue = if (selected) colors.chipSelectedBorder else colors.border,
             animationSpec = tween(180),
             label = "filter_pill_border",
         )
     val labelColor by
         animateColorAsState(
-            targetValue = if (selected) colors.onPrimary else colors.text,
+            targetValue = if (selected) colors.chipSelectedContent else colors.text,
             animationSpec = tween(180),
             label = "filter_pill_text",
         )
@@ -1247,8 +1247,8 @@ private fun LemonCompletedDownloadCard(
 
                 Surface(
                     shape = CircleShape,
-                    color = colors.primary,
-                    border = BorderStroke(1.dp, colors.limeStroke.copy(alpha = 0.5f)),
+                    color = colors.circleActionBg,
+                    border = BorderStroke(1.dp, colors.circleActionBorder),
                     modifier =
                         Modifier.size(38.dp)
                             .dropPressScale(playInteraction, pressedScale = 0.90f)
@@ -1263,7 +1263,7 @@ private fun LemonCompletedDownloadCard(
                         Icon(
                             imageVector = Icons.Filled.PlayArrow,
                             contentDescription = stringResource(R.string.drop_action_play),
-                            tint = colors.onPrimary,
+                            tint = colors.circleActionContent,
                             modifier = Modifier.size(19.dp),
                         )
                     }
@@ -1323,7 +1323,7 @@ private fun LemonCompletedDownloadCard(
                                 colors = listOf(colors.completedStripStart, colors.completedStripEnd)
                             )
                         )
-                        .border(1.dp, Color(0xFFC7ECA0), RoundedCornerShape(15.dp)),
+                        .border(1.dp, colors.completedStripBorder, RoundedCornerShape(15.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -1489,12 +1489,12 @@ private fun LemonActiveTaskCard(
 
                 Surface(
                     shape = CircleShape,
-                    color = if (dl is Error) colors.errorContainer else colors.primary,
+                    color = if (dl is Error) colors.errorContainer else colors.circleActionBg,
                     border =
                         BorderStroke(
                             1.dp,
                             if (dl is Error) colors.error.copy(alpha = 0.25f)
-                            else colors.limeStroke.copy(alpha = 0.5f),
+                            else colors.circleActionBorder,
                         ),
                     modifier =
                         Modifier.size(38.dp)
@@ -1513,7 +1513,7 @@ private fun LemonActiveTaskCard(
                             contentDescription =
                                 if (isRunning) stringResource(R.string.drop_pause)
                                 else stringResource(R.string.resume),
-                            tint = if (dl is Error) colors.error else colors.onPrimary,
+                            tint = if (dl is Error) colors.error else colors.circleActionContent,
                             modifier = Modifier.size(19.dp),
                         )
                     }

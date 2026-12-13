@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.junkfood.seal.ui.common.LocalDropThemeStyle
 import com.junkfood.seal.ui.common.SettingsProvider
 import com.junkfood.seal.ui.page.downloadv2.configure.Config
 import com.junkfood.seal.ui.page.downloadv2.configure.DownloadDialog
@@ -101,7 +102,11 @@ class QuickDownloadActivity : ComponentActivity() {
 
         setContent {
             SettingsProvider(calculateWindowSizeClass(this).widthSizeClass) {
-                DropTheme(darkTheme = false, isHighContrastModeEnabled = false) {
+                DropTheme(
+                    darkTheme = false,
+                    isHighContrastModeEnabled = false,
+                    themeStyle = LocalDropThemeStyle.current,
+                ) {
                     var preferences by remember {
                         mutableStateOf(DownloadUtil.DownloadPreferences.createFromPreferences())
                     }

@@ -562,9 +562,9 @@
     <string name="drop_language_en" translatable="false">English</string>
     <string name="drop_language_ar" translatable="false">العربية</string>
 
-    <!-- DROP 4-Theme System & Look and Feel (Arabic) -->
+    <!-- DROP Theme System & Look and Feel (Arabic) -->
     <string name="drop_theme_section">سمات التطبيق</string>
-    <string name="drop_theme_section_desc">أربعة ثيمات مستقلة تنعكس فورًا على جميع الشاشات</string>
+    <string name="drop_theme_section_desc">اختر السمة المناسبة ليتم تطبيقها فورًا على جميع شاشات التطبيق</string>
     <string name="drop_theme_preview_label">معاينة حية</string>
     <string name="drop_theme_preview_active">مفعّل</string>
     <string name="drop_theme_preview_sample_title">معاينة تحميل بدقة 4K HDR</string>
@@ -639,6 +639,8 @@
     <string name="drop_latest_version">أحدث إصدار</string>
     <string name="drop_lemon_theme_name">ليمون</string>
     <string name="drop_lemon_theme_desc">التصميم الموحد باللون الليموني المشرق والأبيض النقي</string>
+    <string name="drop_black_lime_theme_name">أسود وليموني</string>
+    <string name="drop_black_lime_theme_desc">واجهات فاتحة أنيقة مع أزرار سوداء عميقة ولمسات ليمونية واضحة</string>
     <string name="drop_replay_welcome">إعادة عرض شاشة الترحيب</string>
     <string name="drop_engine_info_title">معلومات المحرك</string>
     <string name="drop_engine_ready_title">المحرك جاهز!</string>
@@ -779,4 +781,12 @@
     <string name="drop_add_to_queue">إضافة لقائمة الانتظار</string>
     <string name="drop_added_to_queue">تمت الإضافة إلى قائمة الانتظار</string>
     <string name="drop_resume_badge">استكمال</string>
+
+    <string name="drop_about_releases">إصدارات GitHub</string>
+    <string name="drop_about_releases_desc">عرض جميع الإصدارات وسجل التغييرات وتنزيلات APK</string>
+    <string name="drop_update_downloading_percent">جارٍ تنزيل التحديث… %1$d%%</string>
+    <string name="drop_update_ready_to_install">تم التحقق من التحديث وهو جاهز للتثبيت.</string>
+    <string name="drop_update_install">تثبيت التحديث</string>
+    <string name="drop_update_open_releases">فتح صفحة الإصدارات</string>
+    <string name="drop_update_hide">إخفاء</string>
 </resources>

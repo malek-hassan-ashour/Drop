@@ -564,9 +564,9 @@
     <string name="drop_language_en">English</string>
     <string name="drop_language_ar">العربية</string>
 
-    <!-- DROP 4-Theme System & Look and Feel -->
+    <!-- DROP Theme System & Look and Feel -->
     <string name="drop_theme_section">Theme Presets</string>
-    <string name="drop_theme_section_desc">Four distinct Drop appearances applied across every screen</string>
+    <string name="drop_theme_section_desc">Select your Drop visual style applied instantaneously across every screen</string>
     <string name="drop_theme_preview_label">Live Preview</string>
     <string name="drop_theme_preview_active">Active</string>
     <string name="drop_theme_preview_sample_title">4K HDR Showcase — Master Cut</string>
@@ -641,6 +641,8 @@
     <string name="drop_latest_version">Latest Version</string>
     <string name="drop_lemon_theme_name">Lemon</string>
     <string name="drop_lemon_theme_desc">Vibrant lemon-lime &amp; clean paper white single app design</string>
+    <string name="drop_black_lime_theme_name">Black &amp; Lime</string>
+    <string name="drop_black_lime_theme_desc">Clean light surfaces with deep black controls &amp; crisp lime accents</string>
     <string name="drop_replay_welcome">Replay Welcome Screen</string>
     <string name="drop_engine_info_title">Engine Information</string>
     <string name="drop_engine_ready_title">Engine Ready!</string>
@@ -781,4 +783,12 @@
     <string name="drop_add_to_queue">Add to Queue</string>
     <string name="drop_added_to_queue">Added to playback queue</string>
     <string name="drop_resume_badge">Resume</string>
+
+    <string name="drop_about_releases">GitHub Releases</string>
+    <string name="drop_about_releases_desc">View all versions, changelogs &amp; APK downloads</string>
+    <string name="drop_update_downloading_percent">Downloading update… %1$d%%</string>
+    <string name="drop_update_ready_to_install">Update verified and ready to install.</string>
+    <string name="drop_update_install">Install Update</string>
+    <string name="drop_update_open_releases">Open GitHub Releases</string>
+    <string name="drop_update_hide">Hide</string>
 </resources>

@@ -1,11 +1,16 @@
 package com.junkfood.seal.util
 
 import android.content.Context
+import android.os.Build
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -19,6 +24,7 @@ data class PendingUpdateRecord(
     val htmlUrl: String? = null,
     val publishedAt: String? = null,
     val hasApkAsset: Boolean = true,
+    val assets: List<UpdateUtil.AssetsItem> = emptyList(),
     val savedAtMs: Long = 0L,
 ) {
     fun toRelease(): UpdateUtil.Release =
@@ -29,6 +35,7 @@ data class PendingUpdateRecord(
             draft = false,
             preRelease = false,
             publishedAt = publishedAt,
+            assets = assets.ifEmpty { null },
             body = releaseNotes,
         )
 
@@ -297,6 +304,7 @@ class UpdateCoordinator(
             htmlUrl = htmlUrl,
             publishedAt = publishedAt,
             hasApkAsset = UpdateUtil.hasValidApkAsset(this),
+            assets = assets.orEmpty(),
             savedAtMs = savedAtMs,
         )
     }
@@ -315,6 +323,12 @@ object UpdateManager {
                     )
                 },
         )
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _downloadState =
+        MutableStateFlow<UpdateUtil.DownloadStatus>(UpdateUtil.DownloadStatus.NotYet)
+    val downloadState: StateFlow<UpdateUtil.DownloadStatus> = _downloadState.asStateFlow()
+    private var downloadJob: Job? = null
 
     val promptState: StateFlow<UpdatePromptUiState>
         get() = coordinator.promptState
@@ -350,6 +364,7 @@ object UpdateManager {
         context: Context = com.junkfood.seal.App.context,
         release: UpdateUtil.Release,
     ) {
+        _downloadState.value = UpdateUtil.DownloadStatus.NotYet
         coordinator.showManualAvailableUpdate(
             installedVersionName = UpdateUtil.getInstalledVersionName(context),
             release = release,
@@ -360,11 +375,51 @@ object UpdateManager {
         coordinator.recordPendingUpdate(release)
     }
 
+    fun startUpdateDownload(
+        context: Context = com.junkfood.seal.App.context,
+        release: UpdateUtil.Release?,
+    ) {
+        if (release == null) {
+            SafeIntentUtil.openExternalUrl(context, DropLinks.RELEASES_URL)
+            onUpdateNowClicked()
+            return
+        }
+        val compatibleAsset =
+            UpdateUtil.selectCompatibleApkAsset(release.assets, Build.SUPPORTED_ABIS.toList())
+        if (compatibleAsset?.browserDownloadUrl.isNullOrBlank()) {
+            val fallbackUrl =
+                SafeIntentUtil.normalizeExternalUrl(release.htmlUrl.orEmpty())
+                    ?: DropLinks.RELEASES_URL
+            SafeIntentUtil.openExternalUrl(context, fallbackUrl)
+            onUpdateNowClicked()
+            return
+        }
+        if (downloadJob?.isActive == true) return
+        val appContext = context.applicationContext
+        downloadJob =
+            scope.launch {
+                UpdateUtil.downloadApk(appContext, release).collect { status ->
+                    _downloadState.value = status
+                    if (status is UpdateUtil.DownloadStatus.Finished) {
+                        withContext(Dispatchers.Main) {
+                            UpdateUtil.installLatestApk(appContext)
+                        }
+                    }
+                }
+            }
+    }
+
     fun onUpdateNowClicked() {
         coordinator.onUpdateNowClicked()
     }
 
     fun onLaterClicked(release: UpdateUtil.Release? = null) {
+        if (
+            _downloadState.value !is UpdateUtil.DownloadStatus.Progress &&
+                _downloadState.value !is UpdateUtil.DownloadStatus.Verifying
+        ) {
+            _downloadState.value = UpdateUtil.DownloadStatus.NotYet
+        }
         coordinator.onLaterClicked(release)
     }
 }

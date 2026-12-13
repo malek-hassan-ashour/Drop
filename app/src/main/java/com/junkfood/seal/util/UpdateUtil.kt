@@ -72,7 +72,7 @@ object UpdateUtil {
 
     private fun releasesRequest(): Request =
         Request.Builder()
-            .url("https://api.github.com/repos/$OWNER/$REPO/releases")
+            .url(DropLinks.RELEASES_API_URL)
             .header("Accept", "application/vnd.github+json")
             .header("User-Agent", "DropDownloader-Android")
             .build()
@@ -462,6 +462,39 @@ object UpdateUtil {
             val response = httpClient.newCall(request).execute()
             response.use { res ->
                 if (!res.isSuccessful) {
+                    if (stableOnly && res.code == 404) {
+                        httpClient.newCall(releasesRequest()).execute().use { fallbackRes ->
+                            if (!fallbackRes.isSuccessful) {
+                                return UpdateCheckResult.Error(
+                                    message = "GitHub API HTTP ${res.code}",
+                                    reason = UpdateErrorReason.HTTP_ERROR,
+                                )
+                            }
+                            val fallbackBody =
+                                fallbackRes.body?.string()?.takeIf { it.isNotBlank() }
+                                    ?: return UpdateCheckResult.Error(
+                                        message = "Empty response",
+                                        reason = UpdateErrorReason.INVALID_RESPONSE,
+                                    )
+                            val releases = jsonFormat.decodeFromString<List<Release>>(fallbackBody)
+                            val picked =
+                                selectLatestRelease(releases, stableOnly = true)
+                                    ?: return UpdateCheckResult.UpToDate
+                            if (!hasValidApkAsset(picked)) {
+                                return UpdateCheckResult.Error(
+                                    message =
+                                        "Release ${picked.tagName} is missing a valid APK asset",
+                                    reason = UpdateErrorReason.MISSING_APK_ASSET,
+                                )
+                            }
+                            return evaluateSelectedRelease(
+                                context = context,
+                                latest = picked,
+                                installedVersionName = installedVersionName,
+                                installedVersionCode = installedVersionCode,
+                            )
+                        }
+                    }
                     return UpdateCheckResult.Error(
                         message = "GitHub API HTTP ${res.code}",
                         reason = UpdateErrorReason.HTTP_ERROR,
@@ -490,26 +523,12 @@ object UpdateUtil {
                         picked
                     }
 
-                val installedName =
-                    installedVersionName?.let(::formatDisplayVersion)
-                        ?: getInstalledVersionName(context)
-                val installedCode =
-                    installedVersionCode ?: getInstalledVersionCode(context)
-
-                if (!isNewerRelease(installedName, installedCode, latest)) {
-                    return UpdateCheckResult.UpToDate
-                }
-
-                val supportedAbis = Build.SUPPORTED_ABIS?.toList().orEmpty()
-                val targetAsset =
-                    selectCompatibleApkAsset(latest.assets, supportedAbis)
-                val shaFromBody =
-                    extractExpectedSha256(
-                        releaseBody = latest.body,
-                        checksumFileContent = null,
-                        assetName = targetAsset?.name,
-                    )
-                UpdateCheckResult.Available(release = latest, expectedSha256 = shaFromBody)
+                evaluateSelectedRelease(
+                    context = context,
+                    latest = latest,
+                    installedVersionName = installedVersionName,
+                    installedVersionCode = installedVersionCode,
+                )
             }
         } catch (e: MissingApkAssetException) {
             runCatching { Log.w(TAG, "checkForUpdateResult missing APK asset", e) }
@@ -607,7 +626,36 @@ object UpdateUtil {
             if (staging.exists()) staging.delete()
         }
 
-    private fun fetchOptionalChecksumText(release: Release, assetName: String): String? {
+    private fun evaluateSelectedRelease(
+        context: Context?,
+        latest: Release,
+        installedVersionName: String?,
+        installedVersionCode: Long?,
+    ): UpdateCheckResult {
+        val installedName =
+            installedVersionName?.let(::formatDisplayVersion) ?: getInstalledVersionName(context)
+        val installedCode = installedVersionCode ?: getInstalledVersionCode(context)
+
+        if (!isNewerRelease(installedName, installedCode, latest)) {
+            return UpdateCheckResult.UpToDate
+        }
+
+        val supportedAbis = Build.SUPPORTED_ABIS?.toList().orEmpty()
+        val targetAsset = selectCompatibleApkAsset(latest.assets, supportedAbis)
+        val shaFromBody =
+            extractExpectedSha256(
+                releaseBody = latest.body,
+                checksumFileContent = null,
+                assetName = targetAsset?.name,
+            )
+        return UpdateCheckResult.Available(release = latest, expectedSha256 = shaFromBody)
+    }
+
+    private fun fetchOptionalChecksumText(
+        release: Release,
+        assetName: String,
+        httpClient: OkHttpClient = client,
+    ): String? {
         val checksumAsset =
             release.assets?.firstOrNull { asset ->
                 val name = asset.name.orEmpty().lowercase(Locale.US)
@@ -620,7 +668,7 @@ object UpdateUtil {
 
         val url = checksumAsset.browserDownloadUrl ?: return null
         return runCatching {
-                client.newCall(Request.Builder().url(url).build()).execute().use { res ->
+                httpClient.newCall(Request.Builder().url(url).build()).execute().use { res ->
                     if (res.isSuccessful) res.body?.string() else null
                 }
             }
@@ -699,6 +747,7 @@ object UpdateUtil {
     suspend fun downloadApk(
         context: Context = App.context,
         release: Release,
+        httpClient: OkHttpClient = client,
     ): Flow<DownloadStatus> =
         flow {
                 val finalApk = context.getLatestApk()
@@ -734,7 +783,7 @@ object UpdateUtil {
                     return@flow
                 }
 
-                val checksumFileText = fetchOptionalChecksumText(release, assetName)
+                val checksumFileText = fetchOptionalChecksumText(release, assetName, httpClient)
                 val expectedSha256 =
                     extractExpectedSha256(
                         releaseBody = release.body,
@@ -751,7 +800,7 @@ object UpdateUtil {
 
                 var deleteStaging = true
                 try {
-                    client.newCall(request).execute().use { response ->
+                    httpClient.newCall(request).execute().use { response ->
                         if (!response.isSuccessful) {
                             emit(DownloadStatus.Failed(R.string.drop_update_download_failed))
                             return@flow

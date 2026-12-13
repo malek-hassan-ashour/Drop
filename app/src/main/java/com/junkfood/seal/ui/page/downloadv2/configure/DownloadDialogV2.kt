@@ -326,23 +326,24 @@ private fun LimeGlassBottomSheet(
     onDismissRequest: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val colors = DropTheme.colors
     val sheetShape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     val glassGradient =
         Brush.verticalGradient(
             colors =
                 listOf(
-                    Color(0xFFF3FDE2).copy(alpha = 0.96f),
-                    Color(0xFFE3F9B4).copy(alpha = 0.93f),
-                    Color(0xFFD2F390).copy(alpha = 0.95f),
+                    colors.sheetGlassTop.copy(alpha = 0.97f),
+                    colors.sheetGlassMid.copy(alpha = 0.95f),
+                    colors.sheetGlassBottom.copy(alpha = 0.96f),
                 )
         )
     val borderBrush =
         Brush.verticalGradient(
             colors =
                 listOf(
-                    Color.White.copy(alpha = 0.92f),
-                    Color(0xFFBDF51B).copy(alpha = 0.55f),
-                    Color(0xFF81DA14).copy(alpha = 0.35f),
+                    colors.sheetBorderTop,
+                    colors.sheetBorderMid,
+                    colors.sheetBorderBottom,
                 )
         )
 
@@ -351,7 +352,7 @@ private fun LimeGlassBottomSheet(
         sheetState = sheetState,
         shape = sheetShape,
         containerColor = Color.Transparent,
-        scrimColor = Color(0xFF0E140B).copy(alpha = 0.46f),
+        scrimColor = colors.darkSurface.copy(alpha = 0.46f),
         dragHandle = null,
         tonalElevation = 0.dp,
         contentWindowInsets = { WindowInsets(0) },
@@ -370,8 +371,8 @@ private fun LimeGlassBottomSheet(
                         .shadow(
                             elevation = 20.dp,
                             shape = sheetShape,
-                            ambientColor = Color(0xFF427B06).copy(alpha = 0.28f),
-                            spotColor = Color(0xFF141712).copy(alpha = 0.24f),
+                            ambientColor = colors.ctaShadow.copy(alpha = 0.28f),
+                            spotColor = colors.darkSurface.copy(alpha = 0.24f),
                         )
                         .clip(sheetShape)
                         .background(glassGradient)
@@ -381,7 +382,7 @@ private fun LimeGlassBottomSheet(
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
-                                                Color(0xFFBDF51B).copy(alpha = 0.34f),
+                                                colors.sheetGlowColor.copy(alpha = 0.30f),
                                                 Color.Transparent,
                                             ),
                                         center = Offset(size.width * 0.85f, size.height * 0.14f),
@@ -422,7 +423,7 @@ private fun LimeGlassBottomSheet(
                             modifier =
                                 Modifier.size(width = 42.dp, height = 4.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFF141712).copy(alpha = 0.24f))
+                                    .background(colors.text.copy(alpha = 0.24f))
                         )
                     }
                     content()
@@ -1117,7 +1118,7 @@ private fun MediaSummaryGlassCard(
                 if (durationSec > 0) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = Color(0xFF141712).copy(alpha = 0.82f),
+                        color = colors.darkSurface.copy(alpha = 0.82f),
                         modifier =
                             Modifier.align(Alignment.BottomEnd).padding(4.dp),
                     ) {

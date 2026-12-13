@@ -370,7 +370,7 @@ fun DropHomePage(
                                 }
                             }
 
-                            // Full-width Neon Lime Primary Pill Button
+                            // Primary CTA Pill Button (Neon Lime in Lemon theme, Deep Black + Lime border in Black & Lime)
                             val ctaInteraction = remember { MutableInteractionSource() }
                             Button(
                                 onClick = ::extractOrOpenSheet,
@@ -378,9 +378,13 @@ fun DropHomePage(
                                 shape = RoundedCornerShape(DropDimens.RadiusButton),
                                 colors =
                                     ButtonDefaults.buttonColors(
-                                        containerColor = colors.primary,
-                                        contentColor = colors.onPrimary,
+                                        containerColor = colors.ctaContainer,
+                                        contentColor = colors.onCta,
                                     ),
+                                border =
+                                    if (colors.ctaBorder != Color.Transparent) {
+                                        BorderStroke(1.5.dp, colors.ctaBorder)
+                                    } else null,
                                 elevation =
                                     ButtonDefaults.buttonElevation(
                                         defaultElevation = 4.dp,
@@ -393,8 +397,8 @@ fun DropHomePage(
                                         .shadow(
                                             elevation = 8.dp,
                                             shape = RoundedCornerShape(DropDimens.RadiusButton),
-                                            ambientColor = colors.limeStroke.copy(alpha = 0.45f),
-                                            spotColor = colors.limeStroke.copy(alpha = 0.45f),
+                                            ambientColor = colors.ctaShadow.copy(alpha = 0.45f),
+                                            spotColor = colors.ctaShadow.copy(alpha = 0.45f),
                                         )
                                         .testTag("home_download_button"),
                             ) {
@@ -513,9 +517,9 @@ fun DropHomePage(
                     val engineInteraction = remember { MutableInteractionSource() }
                     Surface(
                         shape = RoundedCornerShape(DropDimens.RadiusCard),
-                        color = colors.primarySoft,
+                        color = colors.engineCardStart,
                         shadowElevation = DropDimens.CardElevation,
-                        border = BorderStroke(DropDimens.CardBorderWidth, Color(0xFFD7F2A3)),
+                        border = BorderStroke(DropDimens.CardBorderWidth, colors.engineCardBorder),
                         modifier =
                             Modifier.fillMaxWidth()
                                 .dropPressScale(engineInteraction, pressedScale = 0.98f)
@@ -532,22 +536,49 @@ fun DropHomePage(
                                 Modifier.fillMaxWidth()
                                     .background(
                                         Brush.horizontalGradient(
-                                            colors = listOf(colors.primarySoft, Color(0xFFF6FDE7))
+                                            colors = listOf(colors.engineCardStart, colors.engineCardEnd)
                                         )
                                     )
                                     .drawBehind {
-                                        drawCircle(
-                                            brush =
-                                                Brush.radialGradient(
-                                                    colors =
-                                                        listOf(
-                                                            colors.primary.copy(alpha = 0.25f),
-                                                            Color.Transparent,
-                                                        ),
-                                                    center = Offset(size.width * 0.92f, size.height * 0.5f),
-                                                    radius = size.height * 1.4f,
-                                                )
-                                        )
+                                        if (colors.isBlackLime) {
+                                            drawCircle(
+                                                brush =
+                                                    Brush.radialGradient(
+                                                        colors =
+                                                            listOf(
+                                                                colors.engineCornerWash,
+                                                                Color.Transparent,
+                                                            ),
+                                                        center = Offset(size.width * 0.08f, size.height * 0.25f),
+                                                        radius = size.height * 1.45f,
+                                                    )
+                                            )
+                                            drawCircle(
+                                                brush =
+                                                    Brush.radialGradient(
+                                                        colors =
+                                                            listOf(
+                                                                colors.engineCornerWash,
+                                                                Color.Transparent,
+                                                            ),
+                                                        center = Offset(size.width * 0.95f, size.height * 0.88f),
+                                                        radius = size.height * 1.45f,
+                                                    )
+                                            )
+                                        } else {
+                                            drawCircle(
+                                                brush =
+                                                    Brush.radialGradient(
+                                                        colors =
+                                                            listOf(
+                                                                colors.engineCornerWash,
+                                                                Color.Transparent,
+                                                            ),
+                                                        center = Offset(size.width * 0.92f, size.height * 0.5f),
+                                                        radius = size.height * 1.4f,
+                                                    )
+                                            )
+                                        }
                                     }
                                     .padding(DropDimens.Space16),
                             verticalAlignment = Alignment.CenterVertically,
@@ -557,14 +588,14 @@ fun DropHomePage(
                                 modifier =
                                     Modifier.size(42.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFFD8F59C))
-                                        .border(1.dp, Color(0xFFBFEA72), CircleShape),
+                                        .background(colors.engineBoltBg)
+                                        .border(1.2.dp, colors.engineBoltBorder, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Bolt,
                                     contentDescription = null,
-                                    tint = colors.onPrimary,
+                                    tint = colors.engineBoltTint,
                                     modifier = Modifier.size(22.dp),
                                 )
                             }
@@ -595,7 +626,7 @@ fun DropHomePage(
                                 modifier =
                                     Modifier.size(28.dp)
                                         .clip(CircleShape)
-                                        .background(colors.limeStroke),
+                                        .background(colors.engineCheckBg),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
@@ -638,15 +669,28 @@ fun DropHomePage(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(
-                                text = stringResource(R.string.drop_quick_actions),
-                                style =
-                                    MaterialTheme.typography.titleMedium.copy(
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    ),
-                                color = colors.text,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (colors.showSectionAccentBar) {
+                                    Box(
+                                        modifier =
+                                            Modifier.size(width = 4.dp, height = 20.dp)
+                                                .clip(RoundedCornerShape(2.dp))
+                                                .background(colors.primary)
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(R.string.drop_quick_actions),
+                                    style =
+                                        MaterialTheme.typography.titleMedium.copy(
+                                            fontSize = 17.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        ),
+                                    color = colors.text,
+                                )
+                            }
                             Text(
                                 text = stringResource(R.string.drop_view_all),
                                 style = MaterialTheme.typography.labelLarge,
@@ -664,16 +708,16 @@ fun DropHomePage(
                         ) {
                             QuickActionTile(
                                 title = stringResource(R.string.drop_popular_sites),
-                                iconBg = colors.darkSurface,
-                                iconTint = Color.White,
+                                iconBg = colors.actionPrimaryTileBg,
+                                iconTint = colors.actionPrimaryTileTint,
                                 icon = Icons.Filled.PlayArrow,
                                 onClick = { showPopularSitesDialog = true },
                                 modifier = Modifier.weight(1f).testTag("quick_action_popular_sites"),
                             )
                             QuickActionTile(
                                 title = stringResource(R.string.drop_paste_clipboard),
-                                iconBg = colors.primarySoft,
-                                iconTint = colors.accentLimeDeep,
+                                iconBg = colors.actionSecondaryTileBg,
+                                iconTint = colors.actionSecondaryTileTint,
                                 icon = Icons.Outlined.Link,
                                 rotateIcon = true,
                                 onClick = {
@@ -699,8 +743,8 @@ fun DropHomePage(
                         ) {
                             QuickActionTile(
                                 title = stringResource(R.string.drop_favorites_title),
-                                iconBg = colors.primarySoft,
-                                iconTint = colors.accentLimeDeep,
+                                iconBg = colors.actionSecondaryTileBg,
+                                iconTint = colors.actionSecondaryTileTint,
                                 icon = Icons.Outlined.StarBorder,
                                 onClick = { showFavoritesDialog = true },
                                 modifier = Modifier.weight(1f).testTag("quick_action_favorites"),
@@ -712,8 +756,8 @@ fun DropHomePage(
                                     } else {
                                         stringResource(R.string.drop_clipboard_history_short)
                                     },
-                                iconBg = colors.surface2,
-                                iconTint = colors.text,
+                                iconBg = colors.actionNeutralTileBg,
+                                iconTint = colors.actionNeutralTileTint,
                                 icon = Icons.Outlined.History,
                                 onClick = {
                                     val rawClipboard = clipboardManager.getText()?.text
@@ -950,7 +994,7 @@ private fun QuickActionTile(
                                 Brush.radialGradient(
                                     colors =
                                         listOf(
-                                            colors.primarySoft.copy(alpha = 0.45f),
+                                            colors.tileCornerWash,
                                             Color.Transparent,
                                         ),
                                     center = Offset(size.width * 0.95f, size.height * 0.1f),
@@ -966,7 +1010,12 @@ private fun QuickActionTile(
                     Modifier.size(44.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(iconBg)
-                        .border(1.dp, colors.border.copy(alpha = 0.6f), RoundedCornerShape(14.dp)),
+                        .border(
+                            1.dp,
+                            if (colors.isBlackLime) colors.engineBoltBorder.copy(alpha = 0.45f)
+                            else colors.border.copy(alpha = 0.6f),
+                            RoundedCornerShape(14.dp),
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1048,7 +1097,7 @@ private fun HomeLiveTaskCard(
         shape = RoundedCornerShape(DropDimens.RadiusCard),
         colors = CardDefaults.cardColors(containerColor = colors.darkSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        border = BorderStroke(DropDimens.CardBorderWidth, Color(0xFF2B3027)),
+        border = BorderStroke(DropDimens.CardBorderWidth, colors.darkSurfaceBorder),
         modifier =
             Modifier.fillMaxWidth()
                 .dropPressScale(cardInteraction, pressedScale = 0.98f)
@@ -1115,8 +1164,8 @@ private fun HomeLiveTaskCard(
                 Spacer(Modifier.width(8.dp))
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFF23291E),
-                    border = BorderStroke(1.dp, Color(0xFF333B2C)),
+                    color = colors.darkSurfaceElevated,
+                    border = BorderStroke(1.dp, colors.darkSurfaceBorder),
                     modifier =
                         Modifier.clip(RoundedCornerShape(10.dp))
                             .clickable(onClick = onOpenAll),
@@ -1140,7 +1189,7 @@ private fun HomeLiveTaskCard(
                             .height(DropDimens.DownloadProgressHeight)
                             .clip(RoundedCornerShape(3.dp)),
                     color = colors.primary,
-                    trackColor = Color(0xFF2D3328),
+                    trackColor = colors.darkSurfaceTrack,
                     strokeCap = StrokeCap.Round,
                 )
             } else {
@@ -1151,7 +1200,7 @@ private fun HomeLiveTaskCard(
                             .height(DropDimens.DownloadProgressHeight)
                             .clip(RoundedCornerShape(3.dp)),
                     color = colors.primary,
-                    trackColor = Color(0xFF2D3328),
+                    trackColor = colors.darkSurfaceTrack,
                     strokeCap = StrokeCap.Round,
                 )
             }
@@ -1259,8 +1308,8 @@ private fun HomeRecentDownloadCard(
 
             Surface(
                 shape = CircleShape,
-                color = colors.primary,
-                border = BorderStroke(1.dp, colors.limeStroke.copy(alpha = 0.55f)),
+                color = colors.circleActionBg,
+                border = BorderStroke(1.dp, colors.circleActionBorder),
                 modifier =
                     Modifier.size(38.dp)
                         .dropPressScale(playInteraction, pressedScale = 0.90f)
@@ -1276,7 +1325,7 @@ private fun HomeRecentDownloadCard(
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = stringResource(R.string.drop_action_play),
-                        tint = colors.onPrimary,
+                        tint = colors.circleActionContent,
                         modifier = Modifier.size(20.dp),
                     )
                 }

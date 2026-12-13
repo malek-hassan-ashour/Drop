@@ -12,6 +12,7 @@ import com.junkfood.seal.util.ManualCheckOutcome
 import com.junkfood.seal.util.SafeIntentUtil
 import com.junkfood.seal.util.ToastUtil
 import com.junkfood.seal.util.UpdateManager
+import com.junkfood.seal.util.UpdateUtil
 import kotlinx.coroutines.launch
 
 @Composable
@@ -20,6 +21,7 @@ fun AppUpdater() {
     val scope = rememberCoroutineScope()
     val promptState by UpdateManager.promptState.collectAsStateWithLifecycle()
     val manualState by UpdateManager.manualState.collectAsStateWithLifecycle()
+    val downloadStatus by UpdateManager.downloadState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         UpdateManager.checkOnAppLaunch(context)
@@ -30,9 +32,19 @@ fun AppUpdater() {
             installedVersion = promptState.installedVersion,
             latestVersion = promptState.latestVersion,
             releaseNotes = promptState.releaseNotes,
+            downloadStatus = downloadStatus,
             onUpdateNow = {
-                UpdateManager.onUpdateNowClicked()
-                SafeIntentUtil.openExternalUrl(context, DropLinks.OFFICIAL_WEBSITE_URL)
+                UpdateManager.startUpdateDownload(context, promptState.release)
+            },
+            onInstallReady = {
+                UpdateUtil.installLatestApk(context)
+            },
+            onOpenReleases = {
+                SafeIntentUtil.openExternalUrl(
+                    context,
+                    promptState.release?.htmlUrl?.takeIf { it.isNotBlank() }
+                        ?: DropLinks.RELEASES_URL,
+                )
             },
             onLater = {
                 UpdateManager.onLaterClicked()
