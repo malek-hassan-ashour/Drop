@@ -81,6 +81,7 @@ import com.junkfood.seal.util.CONVERT_M4A
 import com.junkfood.seal.util.CONVERT_MP3
 import com.junkfood.seal.util.COOKIES
 import com.junkfood.seal.util.CUSTOM_COMMAND
+import com.junkfood.seal.util.CookieVault
 import com.junkfood.seal.util.DOWNLOAD_TYPE_INITIALIZATION
 import com.junkfood.seal.util.DatabaseUtil
 import com.junkfood.seal.util.DownloadUtil
@@ -88,8 +89,6 @@ import com.junkfood.seal.util.DownloadUtil.toFormatSorter
 import com.junkfood.seal.util.EXTRACT_AUDIO
 import com.junkfood.seal.util.FORMAT_SELECTION
 import com.junkfood.seal.util.FORMAT_SORTING
-import com.junkfood.seal.util.FileUtil
-import com.junkfood.seal.util.FileUtil.getCookiesFile
 import com.junkfood.seal.util.PLAYLIST
 import com.junkfood.seal.util.PreferenceStrings
 import com.junkfood.seal.util.PreferenceUtil
@@ -225,14 +224,7 @@ fun DownloadSettingDialog(
 
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-
-    LaunchedEffect(showCookiesDialog) {
-        withContext(Dispatchers.IO) {
-            DownloadUtil.getCookiesContentFromDatabase().getOrNull()?.let {
-                FileUtil.writeContentToFile(it, context.getCookiesFile())
-            }
-        }
-    }
+    val vaultMeta by CookieVault.metaFlow.collectAsStateWithLifecycle()
 
     val downloadButtonCallback = {
         onDismissRequest()
@@ -594,6 +586,7 @@ fun DownloadSettingDialog(
                 cookies = it
                 COOKIES.updateBoolean(cookies)
             },
+            vaultMeta = vaultMeta,
         )
     }
     if (showAudioConversionDialog) {

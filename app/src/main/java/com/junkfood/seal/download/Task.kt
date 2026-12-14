@@ -52,6 +52,13 @@ data class Task(
         val downloadState: DownloadState,
         val videoInfo: VideoInfo?,
         val viewState: ViewState,
+        val downloadedBytes: Long = 0L,
+        val totalBytes: Long = 0L,
+        val retryCount: Int = 0,
+        val lastErrorSummary: String? = null,
+        val errorCategoryCode: String? = null,
+        val resumableHint: Boolean = false,
+        val waitingForNetwork: Boolean = false,
     )
 
     @Serializable
@@ -85,18 +92,30 @@ data class Task(
             override val taskId: String,
             val progress: Float = PROGRESS_INDETERMINATE,
             val progressText: String = "",
+            val downloadedBytes: Long = 0L,
+            val totalBytes: Long = 0L,
         ) : DownloadState, Cancelable {
             override val action: RestartableAction = RestartableAction.Download
         }
 
         @Serializable
-        data class Canceled(override val action: RestartableAction, val progress: Float? = null) :
-            DownloadState, Restartable
+        data class Canceled(
+            override val action: RestartableAction,
+            val progress: Float? = null,
+            val downloadedBytes: Long = 0L,
+            val totalBytes: Long = 0L,
+            val pausedReason: String? = null,
+            val resumableHint: Boolean = false,
+        ) : DownloadState, Restartable
 
         @Serializable
         data class Error(
             @Transient val throwable: Throwable = Throwable(),
             override val action: RestartableAction,
+            val errorCategoryCode: String? = null,
+            val errorMessage: String? = null,
+            val technicalDetails: String? = null,
+            val retryCount: Int = 0,
         ) : DownloadState, Restartable
 
         @Serializable data class Completed(val filePath: String?) : DownloadState

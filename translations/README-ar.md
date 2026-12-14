@@ -20,7 +20,7 @@
 
 ## نظرة عامة
 
-**DROP Downloader** (`com.malek.dropdownloader`) هو تطبيق أندرويد مفتوح المصدر مطوّر بلغة Kotlin وJetpack Compose من تطوير **Malek Hassan Ashour**. يجمع التطبيق بين محركات **yt-dlp** و**FFmpeg** و**aria2c**، ومشغّل وسائط داخلي عبر **AndroidX Media3**، ونظام **جدولة التنزيلات في الخلفية** محليًا، ونظام تحديثات يتحقق من إصدارات GitHub الرسمية باستخدام بصمة **SHA-256** وتوقيع الحزمة.
+**DROP Downloader** (`com.malek.dropdownloader`) هو تطبيق أندرويد مفتوح المصدر مطوّر بلغة Kotlin وJetpack Compose من تطوير **Malek Hassan Ashour**. يدعم التطبيق ثيمي **Lemon** و**Black & Lime**، ويجمع بين محركات **yt-dlp** و**FFmpeg** و**aria2c**، ومشغّل وسائط داخلي عبر **AndroidX Media3**، ونظام **جدولة التنزيلات في الخلفية** محليًا، ونظام تحديثات يتحقق من إصدارات GitHub الرسمية.
 
 ## التنزيل والإصدارات
 
@@ -46,7 +46,8 @@
 
 - **أقل إصدار أندرويد مدعوم**: Android 7.0 (`API 24`)
 - **الإصدار المستهدف**: Android 16 (`API 36`)
-- **نظام البناء والإصدارات**: تُبنى إصدارات الإنتاج السحابية عبر Manus وتُختبر على جهاز فعلي ثم تُرفع يدويًا إلى GitHub Releases، بينما تتولى GitHub Actions فحوصات الجودة والاختبارات فقط.
+- **نظام البناء والإصدارات**: تُبنى إصدارات الإنتاج السحابية عبر **Manus** مع الحفاظ على مفتاح التوقيع الثابت للتوافق مع التحديثات، ثم تُختبر على جهاز أندرويد فعلي وتُرفع يدويًا إلى **GitHub Releases**، ويقوم [الموقع الرسمي](https://drop-website-one.vercel.app/) بعرض أحدث إصدار منشور تلقائيًا.
+- **دور GitHub Actions**: تقتصر مسارات GitHub Actions على التحقق من إعدادات Gradle وتشغيل اختبارات الوحدة والتحقق من المستودع فقط؛ ولا تقوم ببناء ملفات APK الخاصة بالإصدار أو توقيعها أو نشرها.
 
 ## الأدلة والوثائق (English)
 
@@ -54,6 +55,7 @@
 - [تفاصيل محرك التنزيل (Download Engine)](../docs/ENGINE.md)
 - [الأسئلة الشائعة (FAQ)](../docs/FAQ.md)
 - [دليل الإصدارات (Releases Guide)](../docs/RELEASES.md)
+- [إرشادات المساهمة (Contributing)](../CONTRIBUTING.md)
 - [سجل التغييرات (Changelog)](../CHANGELOG.md)
 
 ## الروابط الرسمية والدعم
@@ -66,4 +68,4 @@
 
 ## الترخيص والإشعارات القانونية
 
-يتوفر التطبيق بموجب رخصة **GNU General Public License v3.0 (GPL-3.0)**. راجع ملف [LICENSE](../LICENSE) وملف [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) للاطلاع على حقوق المكونات مفتوحة المصدر.
+يتوفر التطبيق بموجب رخصة **GNU General Public License v3.0 (GPL-3.0)**. راجع ملف [LICENSE](../LICENSE) وملف [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) للاطلاع على حقوق وإسناد المكونات مفتوحة المصدر (مثل `yt-dlp` و`youtubedl-android` و`FFmpeg` و`aria2` و`AndroidX Media3` وإسناد المشروع الأصلي وفق GPL-3.0).

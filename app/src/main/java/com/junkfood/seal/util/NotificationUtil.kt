@@ -343,6 +343,17 @@ object NotificationUtil {
         return channelId
     }
 
+    private fun safeNotify(notificationId: Int, notification: Notification) {
+        if (!areNotificationsEnabled()) return
+        try {
+            notificationManager.notify(notificationId, notification)
+        } catch (se: SecurityException) {
+            Log.w(TAG, "Notification permission denied; skipping notify($notificationId)", se)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to post notification($notificationId)", t)
+        }
+    }
+
     fun notifyProgress(
         title: String,
         notificationId: Int = DEFAULT_NOTIFICATION_ID,
@@ -350,7 +361,7 @@ object NotificationUtil {
         taskId: String? = null,
         text: String? = null,
     ) {
-        if (!NOTIFICATION.getBoolean()) return
+        if (!NOTIFICATION.getBoolean() || !areNotificationsEnabled()) return
         val now = android.os.SystemClock.elapsedRealtime()
         val last = lastProgressNotifyAt[notificationId] ?: 0L
         if (progress in 1..99 && now - last < PROGRESS_UPDATE_INTERVAL_MS) {
@@ -373,18 +384,20 @@ object NotificationUtil {
                     }
             }
 
+        val safeTitle = SecretRedactor.redact(title)
+        val safeText = text?.let(SecretRedactor::redact)
         NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_drop)
-            .setContentTitle(title)
+            .setContentTitle(safeTitle)
             .setProgress(PROGRESS_MAX, progress, progress <= 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(safeText))
             .run {
                 pendingIntent?.let {
                     addAction(R.drawable.outline_cancel_24, context.getString(R.string.cancel), it)
                 }
-                notificationManager.notify(notificationId, build())
+                safeNotify(notificationId, build())
             }
     }
 
@@ -396,11 +409,16 @@ object NotificationUtil {
     ) {
         Log.d(TAG, "finishNotification: ")
         lastProgressNotifyAt.remove(notificationId)
-        notificationManager.cancel(notificationId)
-        if (!NOTIFICATION.getBoolean()) return
+        runCatching { notificationManager.cancel(notificationId) }
+        if (!NOTIFICATION.getBoolean() || !areNotificationsEnabled()) return
 
-        val builder = buildCompletionNotification(title = title, text = text, intent = intent)
-        notificationManager.notify(notificationId, builder.build())
+        val builder =
+            buildCompletionNotification(
+                title = title?.let(SecretRedactor::redact),
+                text = text?.let(SecretRedactor::redact),
+                intent = intent,
+            )
+        safeNotify(notificationId, builder.build())
     }
 
     internal fun buildCompletionNotification(
@@ -442,13 +460,16 @@ object NotificationUtil {
         title: String? = null,
         text: String? = null,
     ) {
-        if (!NOTIFICATION.getBoolean()) return
+        if (!NOTIFICATION.getBoolean() || !areNotificationsEnabled()) return
         val builder =
-            buildCompletionNotification(title = title, text = text)
+            buildCompletionNotification(
+                    title = title?.let(SecretRedactor::redact),
+                    text = text?.let(SecretRedactor::redact),
+                )
                 .setProgress(0, 0, false)
                 .setStyle(null)
 
-        notificationManager.notify(notificationId, builder.build())
+        safeNotify(notificationId, builder.build())
     }
 
     fun makeServiceNotification(intent: PendingIntent, text: String? = null): Notification {
@@ -458,23 +479,38 @@ object NotificationUtil {
                 .setContentTitle(context.getString(R.string.service_title))
                 .setContentText(text)
                 .setOngoing(true)
+                .setOnlyAlertOnce(true)
                 .setContentIntent(intent)
                 .setForegroundServiceBehavior(FOREGROUND_SERVICE_IMMEDIATE)
                 .build()
         return serviceNotification
     }
 
+    fun updateServiceNotificationForActiveCount(activeCount: Int) {
+        if (!::serviceNotification.isInitialized || !areNotificationsEnabled()) return
+        val content =
+            if (activeCount > 0) context.getString(R.string.drop_service_active_count, activeCount)
+            else null
+        serviceNotification =
+            NotificationCompat.Builder(context, serviceNotification)
+                .setContentTitle(context.getString(R.string.service_title))
+                .setContentText(content)
+                .build()
+        safeNotify(SERVICE_NOTIFICATION_ID, serviceNotification)
+    }
+
     fun updateServiceNotificationForPlaylist(index: Int, itemCount: Int) {
+        if (!::serviceNotification.isInitialized || !areNotificationsEnabled()) return
         serviceNotification =
             NotificationCompat.Builder(context, serviceNotification)
                 .setContentTitle(context.getString(R.string.service_title) + " ($index/$itemCount)")
                 .build()
-        notificationManager.notify(SERVICE_NOTIFICATION_ID, serviceNotification)
+        safeNotify(SERVICE_NOTIFICATION_ID, serviceNotification)
     }
 
     fun cancelNotification(notificationId: Int) {
         lastProgressNotifyAt.remove(notificationId)
-        notificationManager.cancel(notificationId)
+        runCatching { notificationManager.cancel(notificationId) }
     }
 
     fun notifyError(
@@ -482,15 +518,22 @@ object NotificationUtil {
         textId: Int = R.string.download_error_msg,
         notificationId: Int,
         report: String,
+        contentTextOverride: String? = null,
     ) {
         lastProgressNotifyAt.remove(notificationId)
-        if (!NOTIFICATION.getBoolean()) return
+        runCatching { notificationManager.cancel(notificationId) }
+        if (!NOTIFICATION.getBoolean() || !areNotificationsEnabled()) return
+
+        val safeTitle = SecretRedactor.redact(title)
+        val safeReport = SecretRedactor.redact(report).take(3000)
+        val safeContent =
+            contentTextOverride?.let(SecretRedactor::redact) ?: context.getString(textId)
 
         val intent =
             Intent()
                 .setClass(context, NotificationActionReceiver::class.java)
                 .putExtra(NOTIFICATION_ID_KEY, notificationId)
-                .putExtra(ERROR_REPORT_KEY, report)
+                .putExtra(ERROR_REPORT_KEY, safeReport)
                 .putExtra(ACTION_KEY, ACTION_ERROR_REPORT)
 
         val pendingIntent =
@@ -504,17 +547,18 @@ object NotificationUtil {
             )
         NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_drop)
-            .setContentTitle(title)
-            .setContentText(context.getString(textId))
+            .setContentTitle(safeTitle)
+            .setContentText(safeContent)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(safeContent))
             .setOngoing(false)
+            .setAutoCancel(true)
             .addAction(
                 R.drawable.outline_content_copy_24,
                 context.getString(R.string.copy_error_report),
                 pendingIntent,
             )
             .run {
-                notificationManager.cancel(notificationId)
-                notificationManager.notify(notificationId, build())
+                safeNotify(notificationId, build())
             }
     }
 
@@ -526,7 +570,7 @@ object NotificationUtil {
         templateName: String,
         taskUrl: String,
     ) {
-        if (!NOTIFICATION.getBoolean()) return
+        if (!NOTIFICATION.getBoolean() || !areNotificationsEnabled()) return
 
         val intent =
             Intent(context.applicationContext, NotificationActionReceiver::class.java)
@@ -542,13 +586,15 @@ object NotificationUtil {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
+        val safeUrl = SecretRedactor.redact(taskUrl)
+        val safeText = text?.let(SecretRedactor::redact)
         NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_drop)
             .setContentTitle(
-                "[${templateName}_${taskUrl}] " +
+                "[${templateName}_$safeUrl] " +
                     context.getString(R.string.execute_command_notification)
             )
-            .setContentText(text)
+            .setContentText(safeText)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setProgress(PROGRESS_MAX, progress, progress == -1)
@@ -557,7 +603,7 @@ object NotificationUtil {
                 context.getString(R.string.cancel),
                 pendingIntent,
             )
-            .run { notificationManager.notify(notificationId, build()) }
+            .run { safeNotify(notificationId, build()) }
     }
 
     fun cancelAllNotifications() {

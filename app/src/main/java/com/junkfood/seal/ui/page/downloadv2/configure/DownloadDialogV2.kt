@@ -164,6 +164,7 @@ import com.junkfood.seal.util.AUDIO_FORMAT
 import com.junkfood.seal.util.AUDIO_QUALITY
 import com.junkfood.seal.util.COOKIES
 import com.junkfood.seal.util.CUSTOM_COMMAND
+import com.junkfood.seal.util.CookieVault
 import com.junkfood.seal.util.DatabaseUtil
 import com.junkfood.seal.util.DownloadType
 import com.junkfood.seal.util.DownloadType.Audio
@@ -489,7 +490,9 @@ private fun ErrorPage(
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 160.dp),
         ) {
             Text(
-                text = state.throwable.message ?: stringResource(R.string.unknown),
+                text =
+                    state.throwable.message?.let(com.junkfood.seal.util.SecretRedactor::redact)
+                        ?: stringResource(R.string.unknown),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = colors.textSecondary,
                 modifier =
@@ -523,11 +526,11 @@ private fun ErrorPage(
             OutlinedButton(
                 onClick = {
                     view.longPressHapticFeedback()
-                    clipboardManager.setText(
-                        AnnotatedString(
+                    val safeReport =
+                        com.junkfood.seal.util.SecretRedactor.redact(
                             App.getVersionReport() + "\nURL: ${url}\n${state.throwable.message}"
                         )
-                    )
+                    clipboardManager.setText(AnnotatedString(safeReport))
                     ToastUtil.makeToast(R.string.error_copied)
                 },
                 shape = CircleShape,
@@ -612,9 +615,15 @@ private fun ColumnScope.DownloadDialogContent(
                                     isQuickDownload = false,
                                     preference = preferences,
                                     selectedType = config.downloadType,
+                                    targetUrl = targetState.urlList.first(),
+                                    onProfileSelected = { profileId ->
+                                        onPreferencesUpdate(preferences.copy(cookieProfileId = profileId))
+                                    },
                                     onPreferenceUpdate = {
                                         onPreferencesUpdate(
-                                            DownloadUtil.DownloadPreferences.createFromPreferences()
+                                            DownloadUtil.DownloadPreferences.createFromPreferences(
+                                                cookieProfileId = preferences.cookieProfileId
+                                            )
                                         )
                                     },
                                 )
@@ -1960,10 +1969,13 @@ private fun AdditionalSettings(
     isQuickDownload: Boolean,
     selectedType: DownloadType?,
     preference: DownloadUtil.DownloadPreferences,
+    targetUrl: String = "",
+    onProfileSelected: ((Int?) -> Unit)? = null,
     onNavigateToCookieGeneratorPage: (String) -> Unit = {},
     onPreferenceUpdate: () -> Unit,
 ) {
     val cookiesProfiles by DatabaseUtil.getCookiesFlow().collectAsStateWithLifecycle(emptyList())
+    val vaultMeta by CookieVault.metaFlow.collectAsStateWithLifecycle()
     var showCookiesDialog by rememberSaveable { mutableStateOf(false) }
 
     with(preference) {
@@ -2014,6 +2026,10 @@ private fun AdditionalSettings(
                     COOKIES.updateBoolean(!cookies)
                     onPreferenceUpdate()
                 },
+                targetUrl = targetUrl,
+                selectedProfileId = preference.cookieProfileId,
+                onProfileSelected = onProfileSelected,
+                vaultMeta = vaultMeta,
             )
         }
     }

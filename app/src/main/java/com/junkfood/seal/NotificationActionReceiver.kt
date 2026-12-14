@@ -62,7 +62,8 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     private fun copyErrorReport(error: String, notificationId: Int) {
-        App.clipboard.setPrimaryClip(ClipData.newPlainText(null, error))
+        val redacted = com.junkfood.seal.util.SecretRedactor.redact(error)
+        App.clipboard.setPrimaryClip(ClipData.newPlainText(null, redacted))
         context.let { ToastUtil.makeToastSuspend(it.getString(R.string.error_copied)) }
         NotificationUtil.cancelNotification(notificationId)
     }

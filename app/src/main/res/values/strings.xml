@@ -791,4 +791,66 @@
     <string name="drop_update_install">Install Update</string>
     <string name="drop_update_open_releases">Open GitHub Releases</string>
     <string name="drop_update_hide">Hide</string>
+
+    <!-- DROP Phase 2: Background Reliability & Error Categories -->
+    <string name="drop_error_invalid_url_title">Invalid link</string>
+    <string name="drop_error_invalid_url_action">Check the URL format and make sure it starts with http:// or https://.</string>
+    <string name="drop_error_rate_limit_title">Site rate limit reached</string>
+    <string name="drop_error_rate_limit_action">Too many requests were sent. Wait a moment and tap Retry, or attach a signed-in cookie session.</string>
+    <string name="drop_error_storage_permission_title">Storage access or destination error</string>
+    <string name="drop_error_storage_permission_action">Check download folder permissions or pick another destination folder in Settings.</string>
+    <string name="drop_error_insufficient_storage_action">Free up device storage space and tap Retry.</string>
+    <string name="drop_error_engine_title">Download engine error</string>
+    <string name="drop_error_engine_action">Update the download engine in More Settings or check Task Log for details.</string>
+    <string name="drop_error_ffmpeg_title">Media processing failed (FFmpeg)</string>
+    <string name="drop_error_ffmpeg_action">Try a different format or disable thumbnail/subtitle embedding for this download.</string>
+    <string name="drop_error_unknown_title">Unexpected download failure</string>
+    <string name="drop_error_unknown_action">Check your connection, inspect the task log, and tap Retry.</string>
+
+    <string name="drop_waiting_for_network">Waiting for network…</string>
+    <string name="drop_retrying_attempt">Retrying (%1$d/%2$d)…</string>
+    <string name="drop_paused_resumable">Paused • Partial data saved</string>
+    <string name="drop_paused_no_resume">Paused • May restart from beginning</string>
+    <string name="drop_service_active_count">Downloading %1$d active task(s)</string>
+    <string name="drop_service_paused_timeout">Paused safely due to Android background limit</string>
+    <string name="drop_notif_disabled_title">Notifications are turned off</string>
+    <string name="drop_notif_disabled_desc">Downloads still run, but background progress will not appear until notifications are enabled.</string>
+    <string name="drop_battery_title">Background Battery Optimization</string>
+    <string name="drop_battery_unrestricted">Unrestricted — system optimization disabled</string>
+    <string name="drop_battery_restricted">Optimized — some devices may pause background downloads</string>
+    <string name="drop_battery_dialog_title">Background Battery Settings</string>
+    <string name="drop_battery_dialog_body">Background behavior varies by Android version and device manufacturer. Setting DROP to Unrestricted in Android battery settings can reduce unexpected pauses on aggressive devices, though Android does not guarantee uninterrupted execution in all situations.</string>
+    <string name="drop_battery_open_settings">Open Battery Settings</string>
+    <string name="drop_retry_count_badge">Retries: %1$d</string>
+
+    <!-- DROP Phase 2: Secure Cookie Support -->
+    <string name="drop_cookies_settings_title">Cookies &amp; Site Sign-In</string>
+    <string name="drop_cookies_settings_desc">Manage encrypted local sessions and cookies.txt imports</string>
+    <string name="drop_cookies_security_banner">Cookies act like active login keys. DROP encrypts and keeps them only on this device, never sends them to any server, and never writes them to logs or error reports. Never share cookie files.</string>
+    <string name="drop_cookies_method_browser">Sign in with Internal Browser</string>
+    <string name="drop_cookies_method_browser_desc">Open a supported website inside DROP, sign in directly, then save session cookies</string>
+    <string name="drop_cookies_method_import">Import cookies.txt</string>
+    <string name="drop_cookies_method_import_desc">Select a Netscape-format cookies.txt file via Android file picker</string>
+    <string name="drop_cookies_browser_compat_note">Some sites (including Google/YouTube accounts) may block embedded browser sign-in or CAPTCHA checks. If blocked, use Import cookies.txt instead.</string>
+    <string name="drop_cookies_save_session">Save Session Cookies</string>
+    <string name="drop_cookies_saving">Extracting &amp; validating cookies…</string>
+    <string name="drop_cookies_saved_success">Saved %1$d encrypted cookies for %2$s</string>
+    <string name="drop_cookies_browser_empty">No usable session cookies were found yet. Sign in on the website first, or use Import cookies.txt if this site blocks embedded browsers.</string>
+    <string name="drop_cookies_browser_blocked">This site appears to restrict embedded browser sign-in. Please use Import cookies.txt instead.</string>
+    <string name="drop_cookies_import_invalid">Could not import cookies.txt: %1$s</string>
+    <string name="drop_cookies_import_success">Imported %1$d encrypted cookies for %2$s</string>
+    <string name="drop_cookies_source_browser">Browser</string>
+    <string name="drop_cookies_source_imported">Imported</string>
+    <string name="drop_cookies_status_ready">Ready</string>
+    <string name="drop_cookies_status_expired">Expired</string>
+    <string name="drop_cookies_status_key_reset">Key Reset — Replace Needed</string>
+    <string name="drop_cookies_count_meta">%1$d cookies • %2$s</string>
+    <string name="drop_cookies_replace">Replace</string>
+    <string name="drop_cookies_relogin">Sign in</string>
+    <string name="drop_cookies_delete_confirm_desc">Delete the encrypted local cookie session for \"%1$s\"? Any temporary task copy is removed as well.</string>
+    <string name="drop_cookies_clear_all_desc">Permanently erase all encrypted cookie sessions stored in DROP and clear embedded browser cookies on this device?</string>
+    <string name="drop_cookies_scope_auto">Auto-matched: %1$s</string>
+    <string name="drop_cookies_scope_none">No saved cookies match %1$s</string>
+    <string name="drop_cookies_scope_selected">Using cookies: %1$s</string>
+    <string name="drop_cookies_profile_expired_hint">Saved cookies for this site have expired. Replace or sign in again.</string>
 </resources>

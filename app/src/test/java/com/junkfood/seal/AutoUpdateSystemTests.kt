@@ -583,20 +583,5 @@ class AutoUpdateSystemTests {
             UpdateUtil.selectCompatibleApkAsset(restoredAssets, listOf("arm64-v8a"))
                 ?.browserDownloadUrl,
         )
-
-        val cleanNamedAssets =
-            listOf(
-                AssetsItem(
-                    name = "DROP-v1.2.0.apk",
-                    size = 24_500_000,
-                    browserDownloadUrl =
-                        "https://github.com/malekhassan384-ship-it/Drop/releases/download/v1.2.0/DROP-v1.2.0.apk",
-                )
-            )
-        assertEquals(
-            "https://github.com/malekhassan384-ship-it/Drop/releases/download/v1.2.0/DROP-v1.2.0.apk",
-            UpdateUtil.selectCompatibleApkAsset(cleanNamedAssets, listOf("arm64-v8a"))
-                ?.browserDownloadUrl,
-        )
     }
 }

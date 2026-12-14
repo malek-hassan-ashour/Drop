@@ -129,7 +129,7 @@ Full step-by-step instructions and build-from-source setup are in [docs/INSTALLA
 | --- | --- |
 | **Minimum Android Version** | Android 7.0 Nougat (**API 24**) |
 | **Target / Compile SDK** | Android 16 (**API 36**) |
-| **Default ABI (`gradle.properties`)** | `arm64-v8a` *(universal / multi-ABI supported via Gradle config)* |
+| **ABI Configuration** | `gradle.properties` defines `ABI_FILTERS=arm64-v8a`; `app/build.gradle.kts` currently builds multi-ABI unless splits/filters are wired |
 | **Application ID** | `com.malek.dropdownloader` |
 | **Build Toolchain** | JDK 21, Gradle, Kotlin `2.0.20`, Jetpack Compose |
 
@@ -156,7 +156,7 @@ Full step-by-step instructions and build-from-source setup are in [docs/INSTALLA
 ./gradlew assembleRelease --no-daemon
 ```
 
-> **CI vs. Production Releases:** GitHub Actions workflows (`.github/workflows/android.yml` and `.github/workflows/android_ci.yml`) run quality checks, unit tests, and build verification only. Production release APKs are built via Manus, verified on device, and uploaded manually to GitHub Releases.
+> **CI vs. Official Releases:** GitHub Actions workflows (`.github/workflows/android.yml` and `.github/workflows/android_ci.yml`) perform Gradle configuration validation, unit tests, and Kotlin compilation checks only. GitHub Actions does **not** build, sign, or publish release APKs; official release APKs are built via Manus, tested on a real Android device, and uploaded manually to GitHub Releases.
 
 ---
 

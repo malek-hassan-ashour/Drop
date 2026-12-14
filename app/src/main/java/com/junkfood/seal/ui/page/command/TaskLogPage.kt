@@ -83,15 +83,17 @@ fun TaskLogPage(
     val v2State = v2Entry?.value
     val v2DownloadState = v2State?.downloadState
     val v2ErrorReport =
-        (v2DownloadState as? Task.DownloadState.Error)?.throwable?.let(::formatTechnicalErrorDetails)
+        (v2DownloadState as? Task.DownloadState.Error)?.let { errState ->
+            com.junkfood.seal.download.classifyDownloadError(errState).technicalDetails
+        }
     val logContent =
         when {
-            customTask != null -> customTask.output
+            customTask != null -> com.junkfood.seal.util.SecretRedactor.redact(customTask.output)
             v2LogText.isNotBlank() && !v2ErrorReport.isNullOrBlank() && !v2LogText.contains(v2ErrorReport.take(80)) ->
-                "$v2LogText\n\n$v2ErrorReport"
-            v2LogText.isNotBlank() -> v2LogText
-            !v2ErrorReport.isNullOrBlank() -> v2ErrorReport
-            v2Task != null -> "URL: ${v2Task.url}"
+                com.junkfood.seal.util.SecretRedactor.redact("$v2LogText\n\n$v2ErrorReport")
+            v2LogText.isNotBlank() -> com.junkfood.seal.util.SecretRedactor.redact(v2LogText)
+            !v2ErrorReport.isNullOrBlank() -> com.junkfood.seal.util.SecretRedactor.redact(v2ErrorReport)
+            v2Task != null -> "URL: ${com.junkfood.seal.util.SecretRedactor.redact(v2Task.url)}"
             else -> ""
         }
 

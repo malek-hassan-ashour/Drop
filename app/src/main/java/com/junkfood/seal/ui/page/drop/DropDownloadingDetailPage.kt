@@ -71,7 +71,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.R
+import com.junkfood.seal.download.DownloadProgressParser
 import com.junkfood.seal.download.DownloaderV2
+import com.junkfood.seal.download.PAUSED_REASON_SERVICE_TIMEOUT
+import com.junkfood.seal.download.PAUSED_REASON_WAITING_NETWORK
 import com.junkfood.seal.download.Task
 import com.junkfood.seal.download.Task.DownloadState.Canceled
 import com.junkfood.seal.download.Task.DownloadState.Completed
@@ -79,6 +82,7 @@ import com.junkfood.seal.download.Task.DownloadState.Error
 import com.junkfood.seal.download.Task.DownloadState.FetchingInfo
 import com.junkfood.seal.download.Task.DownloadState.Running
 import com.junkfood.seal.download.ThroughputSnapshot
+import com.junkfood.seal.download.classifyDownloadError
 import com.junkfood.seal.ui.common.AsyncImageImpl
 import com.junkfood.seal.ui.theme.DropDimens
 import com.junkfood.seal.ui.theme.DropTheme
@@ -392,6 +396,23 @@ fun DropDownloadingDetailPage(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
+                                    val isWaitingNetwork =
+                                        state.waitingForNetwork ||
+                                            (dl as? Canceled)?.pausedReason == PAUSED_REASON_WAITING_NETWORK
+                                    val classifiedError =
+                                        remember(dl) { (dl as? Error)?.let { classifyDownloadError(it) } }
+                                    val byteSummary =
+                                        remember(state.downloadedBytes, state.totalBytes) {
+                                            when {
+                                                state.downloadedBytes > 0L && state.totalBytes > 0L ->
+                                                    "${DownloadProgressParser.formatBytesCompact(state.downloadedBytes)} / ${DownloadProgressParser.formatBytesCompact(state.totalBytes)}"
+                                                state.downloadedBytes > 0L ->
+                                                    DownloadProgressParser.formatBytesCompact(state.downloadedBytes)
+                                                state.totalBytes > 0L ->
+                                                    DownloadProgressParser.formatBytesCompact(state.totalBytes)
+                                                else -> null
+                                            }
+                                        }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -405,8 +426,12 @@ fun DropDownloadingDetailPage(
                                                     is Running -> stringResource(R.string.drop_downloading_ellipsis)
                                                     is FetchingInfo ->
                                                         stringResource(R.string.status_fetching_video_info)
-                                                    is Canceled -> stringResource(R.string.drop_paused_section)
-                                                    is Error -> stringResource(R.string.status_error)
+                                                    is Canceled ->
+                                                        if (isWaitingNetwork) stringResource(R.string.drop_schedule_status_waiting)
+                                                        else stringResource(R.string.drop_paused_section)
+                                                    is Error ->
+                                                        classifiedError?.let { stringResource(it.titleRes) }
+                                                            ?: stringResource(R.string.status_error)
                                                     is Completed -> stringResource(R.string.status_completed)
                                                     else -> stringResource(R.string.status_enqueued)
                                                 },
@@ -420,16 +445,25 @@ fun DropDownloadingDetailPage(
                                     val statusDetail =
                                         when (dl) {
                                             is Error ->
-                                                dl.throwable.localizedMessage?.takeIf {
-                                                    it.isNotBlank()
-                                                } ?: stringResource(R.string.status_error)
+                                                classifiedError?.causeText?.takeIf { it.isNotBlank() }
+                                                    ?: classifiedError?.let { stringResource(it.actionRes) }
+                                                    ?: stringResource(R.string.status_error)
                                             is Completed -> stringResource(R.string.status_completed)
                                             is Canceled ->
-                                                rawLine.ifBlank {
-                                                    stringResource(R.string.drop_paused_section)
+                                                when {
+                                                    isWaitingNetwork ->
+                                                        stringResource(R.string.drop_waiting_for_network)
+                                                    dl.pausedReason == PAUSED_REASON_SERVICE_TIMEOUT ->
+                                                        stringResource(R.string.drop_service_paused_timeout)
+                                                    byteSummary != null -> byteSummary
+                                                    dl.resumableHint ->
+                                                        stringResource(R.string.drop_paused_resumable)
+                                                    else ->
+                                                        stringResource(R.string.drop_paused_no_resume)
                                                 }
                                             else ->
-                                                totalSizeStr
+                                                byteSummary
+                                                    ?: totalSizeStr
                                                     ?: rawLine.ifBlank {
                                                         stringResource(R.string.status_enqueued)
                                                     }

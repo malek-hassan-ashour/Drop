@@ -99,8 +99,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.R
 import com.junkfood.seal.database.objects.DownloadedVideoInfo
+import com.junkfood.seal.download.DownloadProgressParser
 import com.junkfood.seal.download.DownloaderV2
 import com.junkfood.seal.download.DropErrorInfo
+import com.junkfood.seal.download.PAUSED_REASON_SERVICE_TIMEOUT
+import com.junkfood.seal.download.PAUSED_REASON_WAITING_NETWORK
 import com.junkfood.seal.download.ScheduledDownload
 import com.junkfood.seal.download.ScheduledDownloadManager
 import com.junkfood.seal.download.ScheduledDownloadStatus
@@ -502,7 +505,7 @@ fun DropDownloadsPage(
                     val dl = state.downloadState
                     val errInfo =
                         remember(dl) {
-                            (dl as? Error)?.throwable?.let { classifyDownloadError(it) }
+                            (dl as? Error)?.let { classifyDownloadError(it) }
                         }
                     LemonActiveTaskCard(
                         task = task,
@@ -1438,20 +1441,50 @@ private fun LemonActiveTaskCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val isWaitingNetwork =
+                        state.waitingForNetwork ||
+                            (dl as? Canceled)?.pausedReason == PAUSED_REASON_WAITING_NETWORK
                     val statusLabel =
                         when (dl) {
                             is Running -> stringResource(R.string.status_downloading)
                             is FetchingInfo -> stringResource(R.string.status_fetching_video_info)
-                            is Canceled -> stringResource(R.string.drop_paused_section)
+                            is Canceled ->
+                                if (isWaitingNetwork) stringResource(R.string.drop_schedule_status_waiting)
+                                else stringResource(R.string.drop_paused_section)
                             is Error -> stringResource(R.string.status_error)
                             else -> stringResource(R.string.status_enqueued)
                         }
+                    val byteMeta =
+                        remember(state.downloadedBytes, state.totalBytes) {
+                            when {
+                                state.downloadedBytes > 0L && state.totalBytes > 0L ->
+                                    "${DownloadProgressParser.formatBytesCompact(state.downloadedBytes)} / ${DownloadProgressParser.formatBytesCompact(state.totalBytes)}"
+                                state.downloadedBytes > 0L ->
+                                    DownloadProgressParser.formatBytesCompact(state.downloadedBytes)
+                                else -> ""
+                            }
+                        }
                     val subtitle =
                         when (dl) {
-                            is Running -> dl.progressText.ifBlank { statusLabel }
+                            is Running -> dl.progressText.ifBlank { byteMeta.ifBlank { statusLabel } }
                             is FetchingInfo -> statusLabel
-                            is Canceled -> statusLabel
-                            is Error -> errorInfo?.let { stringResource(it.titleRes) } ?: statusLabel
+                            is Canceled ->
+                                when {
+                                    isWaitingNetwork -> stringResource(R.string.drop_waiting_for_network)
+                                    dl.pausedReason == PAUSED_REASON_SERVICE_TIMEOUT ->
+                                        stringResource(R.string.drop_service_paused_timeout)
+                                    byteMeta.isNotBlank() && dl.resumableHint -> byteMeta
+                                    dl.resumableHint -> stringResource(R.string.drop_paused_resumable)
+                                    else -> statusLabel
+                                }
+                            is Error -> {
+                                val title = errorInfo?.let { stringResource(it.titleRes) } ?: statusLabel
+                                if (dl.retryCount > 0) {
+                                    "$title • ${stringResource(R.string.drop_retry_count_badge, dl.retryCount)}"
+                                } else {
+                                    title
+                                }
+                            }
                             else -> statusLabel
                         }
                     Row(
@@ -1461,15 +1494,17 @@ private fun LemonActiveTaskCard(
                         DropStatusChip(
                             text = statusLabel,
                             containerColor =
-                                when (dl) {
-                                    is Error -> colors.errorContainer
-                                    is Canceled -> colors.surface2
+                                when {
+                                    dl is Error -> colors.errorContainer
+                                    isWaitingNetwork -> colors.warningContainer
+                                    dl is Canceled -> colors.surface2
                                     else -> colors.primarySoft
                                 },
                             contentColor =
-                                when (dl) {
-                                    is Error -> colors.error
-                                    is Canceled -> colors.textSecondary
+                                when {
+                                    dl is Error -> colors.error
+                                    isWaitingNetwork -> colors.warning
+                                    dl is Canceled -> colors.textSecondary
                                     else -> colors.onPrimarySoft
                                 },
                             showPulse = isRunning,

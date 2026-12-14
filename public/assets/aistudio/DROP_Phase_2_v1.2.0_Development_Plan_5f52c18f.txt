@@ -1,0 +1,570 @@
+DROP Downloader PHASE 2 — VERSION 1.2.0 DEVELOPMENT PLAN Technical
+Roadmap, Requirements, and Acceptance Criteria
+
+Project: DROP Downloader Official GitHub Repository:
+https://github.com/malekhassan384-ship-it/Drop Official Website:
+https://drop-website-one.vercel.app/ Current Published Version: v1.1.1
+Target Version: v1.2.0 Developer: Malek Hassan Ashour
+
+============================================================ 1. PURPOSE
+AND SCOPE ============================================================
+
+Phase 2 prepares DROP Downloader v1.2.0.
+
+The goal is to improve download reliability, provide practical cookie
+support for websites that require authentication, and investigate the
+unusually large APK size without removing essential functionality.
+
+This phase is separate from Phase 1 repository cleanup.
+
+Before implementation begins, Phase 1 should be completed and reviewed.
+The v1.2.0 work must be performed on top of the cleaned, verified
+project.
+
+This document is a development plan and acceptance specification. It
+does not authorize unrelated redesigns or broad architecture changes.
+
+============================================================ 2.
+NON-NEGOTIABLE PROJECT RULES
+============================================================
+
+Preserve the existing DROP application identity and project structure.
+
+Do not change without explicit approval: - applicationId. - namespace
+and internal package names. - Existing stable Manus APK signing
+configuration and keystore continuity. - Existing download-engine
+dependencies or replace them with alternatives. - GPL-3.0 and
+THIRD_PARTY_NOTICES.md. - Existing supported download formats and core
+functionality. - Existing application branding and approved design
+system.
+
+Do not: - Add paid APIs or paid backend services. - Require a user
+account or cloud account for DROP itself. - Upload cookies, passwords,
+authentication tokens, or downloaded content to a DROP server. - Log
+cookies, passwords, authorization headers, or other secrets. - Claim
+that Android battery settings can guarantee uninterrupted downloads. -
+Remove yt-dlp, FFmpeg, aria2c, or required native libraries merely to
+reduce APK size. - Implement fake download progress, simulated results,
+or placeholder cookie extraction. - Redesign unrelated screens or
+refactor unrelated modules.
+
+Keep changes focused, testable, and compatible with the existing
+project.
+
+============================================================ 3. PRIORITY
+ORDER ============================================================
+
+Implement in this order:
+
+1.  Diagnose and improve background download reliability.
+2.  Design and implement secure cookie support using both approved
+    methods.
+3.  Investigate APK size and implement only safe, measurable
+    optimizations.
+4.  Run regression tests and prepare the v1.2.0 release candidate.
+
+Do not combine unrelated changes into one unreviewable rewrite.
+
+============================================================ 4.
+WORKSTREAM A — BACKGROUND DOWNLOAD RELIABILITY
+============================================================
+
+OBJECTIVE
+
+Make downloads more reliable when the user leaves DROP, switches
+applications, locks the screen, or experiences temporary network
+interruptions.
+
+A.1 — Diagnose the current implementation
+
+Before changing code, inspect: - Existing download execution flow. -
+Current service or worker implementation. - Download queue and
+concurrency handling. - Notification behavior. - Pause, resume, retry,
+and cancellation behavior. - Network-state handling. - Error reporting
+and persistence. - Android lifecycle interactions. - Existing yt-dlp,
+FFmpeg, and aria2c process management.
+
+Identify the actual causes of interrupted or failed background
+downloads.
+
+Do not assume WorkManager or a foreground service is already present.
+Verify the current implementation.
+
+A.2 — Background execution strategy
+
+Evaluate the appropriate Android mechanism for the actual download
+workload.
+
+Consider: - A foreground service for user-visible, ongoing downloads
+where permitted by current Android rules. - WorkManager for work that
+can be deferred or scheduled and does not require a continuously active
+execution session. - Existing project mechanisms if they are already
+reliable and appropriate.
+
+Do not add multiple overlapping execution systems without a clear
+technical reason.
+
+If a foreground service is required: - Use the correct service type for
+the actual work and the target Android version. - Follow current Android
+foreground-service restrictions. - Display a persistent, accurate
+notification while required. - Provide appropriate notification actions
+where supported, such as pause or cancel. - Handle notification
+permission denial gracefully. - Handle service startup restrictions and
+lifecycle changes. - Do not misrepresent a service as guaranteed to run
+forever.
+
+A.3 — Download state persistence
+
+Ensure that download state is saved reliably.
+
+Where supported by the current architecture, preserve: - Download
+identifier. - Source URL, handled safely. - Output filename and
+destination. - Current state. - Progress information. - Downloaded byte
+count when available. - Total size when known. - Retry count. - Last
+error summary. - Resume information supported by the underlying
+downloader.
+
+On process recreation or application restart, restore the queue
+accurately.
+
+Do not mark an incomplete file as completed.
+
+Do not claim a download can resume if the source server or download
+engine does not support safe resumption.
+
+A.4 — Network and retry behavior
+
+Improve handling of: - Temporary network loss. - Wi-Fi/mobile network
+transitions. - DNS or connection failures. - Server timeouts. - HTTP
+rate limits. - Expired or invalid authentication. - Insufficient
+storage. - Destination write failures.
+
+Use bounded retries with sensible backoff for retryable failures.
+
+Do not retry permanent errors indefinitely.
+
+Do not automatically retry authentication failures without valid updated
+credentials.
+
+A.5 — Battery optimization guidance
+
+Provide an optional, clearly explained route to the relevant Android
+battery settings if testing shows that battery restrictions are
+affecting downloads.
+
+Requirements: - Never silently change system settings. - Never imply
+that the app can force the user to disable battery optimization. -
+Explain that behavior differs by device manufacturer and Android
+version. - Keep the app usable if the user declines. - Do not make this
+setting a mandatory onboarding step.
+
+A.6 — Diagnostics
+
+Improve user-visible error messages and internal diagnostics.
+
+Distinguish, where possible: - Invalid URL. - Unsupported website. -
+Authentication or cookie failure. - Network failure. - Rate limiting. -
+Storage permission or destination failure. - Insufficient storage. -
+Engine/process failure. - FFmpeg processing failure. - Unknown failure.
+
+Keep technical logs useful but redact: - Cookies. - Passwords. -
+Authorization headers. - Tokens. - Sensitive URL query parameters when
+they contain credentials.
+
+============================================================ 5.
+WORKSTREAM B — COOKIE SUPPORT
+============================================================
+
+OBJECTIVE
+
+Support both methods approved by the project owner:
+
+METHOD 1: Internal browser with user-initiated cookie extraction. METHOD
+2: Manual import of a cookies.txt file.
+
+The internal browser is intended to make authentication easier for
+ordinary users. The file-import method is an advanced alternative.
+
+Important: cookie extraction must be implemented only where technically
+and legally appropriate. Do not promise compatibility with every
+website.
+
+  ------------------------
+  5.1 — Internal browser
+  ------------------------
+
+Create a browser experience within DROP that allows the user to open a
+supported website and sign in directly with that website.
+
+Expected flow:
+
+1.  User opens the cookie/account section.
+2.  User selects the website or enters its address.
+3.  DROP opens an internal browser session.
+4.  The user signs in directly with the website.
+5.  The user returns to DROP or presses an explicit extraction action.
+6.  DROP attempts to obtain the cookies available to the supported
+    extraction mechanism.
+7.  DROP validates the result without exposing cookie values.
+8.  The user can choose to save the session locally for later downloads.
+9.  The user can remove the saved session at any time.
+
+Do not: - Ask users to enter their website passwords into DROP forms. -
+Send website passwords or cookies to a remote server. - Extract
+credentials from unrelated applications. - Bypass website security
+controls, CAPTCHA, multi-factor authentication, or access
+restrictions. - Claim that cookies from every WebView or browser session
+are accessible to the downloader.
+
+Technical feasibility must be validated before implementation.
+
+Investigate Android WebView cookie handling and the downloader’s
+cookie-file requirements.
+
+A browser session and a downloader cookie jar are not automatically
+interchangeable. Confirm the supported conversion/export method for the
+actual engine.
+
+If a website blocks embedded browsers or requires an external browser,
+display a clear compatibility message and offer the manual import
+method.
+
+Respect website terms and applicable restrictions. Do not implement
+mechanisms intended to defeat anti-bot protections or access controls.
+
+  --------------------------
+  5.2 — cookies.txt import
+  --------------------------
+
+Provide an advanced option to import a Netscape-format cookies.txt file
+through Android’s Storage Access Framework.
+
+Requirements: - Use the Android file picker. - Do not require broad
+storage permissions. - Validate the file format before accepting it. -
+Reject empty, malformed, or unsupported files with a useful
+explanation. - Do not display cookie values in the UI. - Do not copy the
+file to a public directory. - Store the accepted file in app-private
+storage. - Apply restrictive file access permissions where supported. -
+Provide a clear remove/replace action. - Handle revoked file access and
+missing files safely. - Do not silently import arbitrary files as valid
+cookies.
+
+The user must be told that cookie files are sensitive authentication
+material and should not be shared.
+
+  -----------------------------------
+  5.3 — Secure local cookie storage
+  -----------------------------------
+
+Cookie data must remain on the device.
+
+Requirements: - No DROP cloud sync. - No DROP backend upload. - No
+analytics containing cookie content. - No cookie values in logs, crash
+reports, notifications, or clipboard operations. - Avoid exposing
+cookies through exported files or public storage. - Use app-private
+storage. - Evaluate Android Keystore-backed encryption for stored cookie
+data, using an implementation compatible with the existing app
+architecture. - Do not invent custom cryptography. - Handle key
+invalidation and decryption failures safely. - Clear temporary copies
+when no longer required. - Remove cookie data when the user deletes the
+relevant saved session.
+
+Explain clearly that deleting a saved session removes the locally stored
+authentication data, subject to any temporary files that must be
+securely cleaned up by the implementation.
+
+  -------------------------------------------------
+  5.4 — Cookie selection and download integration
+  -------------------------------------------------
+
+Allow the user to select an appropriate saved cookie profile for a
+download when supported.
+
+Requirements: - Do not attach cookies to unrelated domains. - Avoid
+sending authentication cookies to a different host. - Prefer
+domain/path/secure matching rules supported by the cookie format and
+downloader. - Do not expose cookie contents in download history. -
+Report authentication failures clearly. - Allow the user to update or
+replace an expired session.
+
+Do not silently use one website’s credentials for another website.
+
+  -------------------------------
+  5.5 — Cookie acceptance tests
+  -------------------------------
+
+-   ☐ Internal browser opens supported websites.
+-   ☐ User can sign in directly with the website.
+-   ☐ Extraction is user-initiated and reports success or a clear
+    failure.
+-   ☐ Actual extracted data is compatible with the downloader.
+-   ☐ Unsupported websites are reported honestly.
+-   ☐ cookies.txt import works through the Android file picker.
+-   ☐ Invalid files are rejected safely.
+-   ☐ Cookie contents never appear in logs or UI.
+-   ☐ Cookie data remains in app-private storage.
+-   ☐ No cookie or password is sent to a DROP server.
+-   ☐ User can replace and delete saved sessions.
+-   ☐ Cookies are not sent to unrelated domains.
+-   ☐ Expired or invalid sessions produce useful errors.
+
+Do not mark the browser extraction feature complete based only on
+opening a WebView. Verify the full flow from sign-in to an authenticated
+download on a supported test website.
+
+============================================================ 6.
+WORKSTREAM C — APK SIZE INVESTIGATION
+============================================================
+
+OBJECTIVE
+
+Investigate the current APK size and reduce it only when safe,
+measurable, and compatible with all required features.
+
+Do not assume the large APK size is caused by source-code size or by
+Manus.
+
+First determine whether the reported size refers to: - The universal
+APK. - An ABI-specific APK. - An APK containing multiple native ABIs. -
+An AAB or another package. - A compressed GitHub download. - An
+installed application size.
+
+C.1 — Baseline measurement
+
+Record: - APK file size in bytes and MB. - APK type and build variant. -
+Included ABIs. - Largest files inside the APK. - Native library sizes by
+ABI. - Assets and bundled binaries. - Debug symbols, if present. -
+Compression characteristics.
+
+Use APK Analyzer or equivalent inspection tools.
+
+C.2 — Native library analysis
+
+Inspect the size contribution of: - yt-dlp-related components. -
+FFmpeg. - aria2c. - Python/runtime components, if included. - Other
+native libraries.
+
+Identify which libraries are required for supported functionality.
+
+Do not remove a component merely because it is large.
+
+C.3 — ABI configuration
+
+Inspect the existing ABI_FILTERS configuration and actual packaged ABIs.
+
+Determine whether the current configuration already produces an
+ABI-specific APK.
+
+Do not change ABI support without: - A clear compatibility analysis. - A
+list of supported device architectures. - A test plan for each retained
+architecture. - Explicit project-owner approval if support would be
+reduced.
+
+Do not break installation on supported devices.
+
+C.4 — Safe optimization candidates
+
+Evaluate, but do not automatically apply: - Release-only R8
+optimization, if compatible with the existing project. - Resource
+shrinking, if safe. - Removal of confirmed unused resources. - Duplicate
+assets. - Unnecessary packaged documentation or temporary files. -
+Packaging configuration that avoids duplicate native libraries without
+removing required functionality.
+
+Any proposed change must be measured against a baseline.
+
+C.5 — Size optimization acceptance criteria
+
+-   ☐ Baseline APK size recorded.
+-   ☐ APK contents inspected.
+-   ☐ Largest size contributors identified.
+-   ☐ ABI packaging understood.
+-   ☐ No required engine component removed.
+-   ☐ No supported architecture removed without approval.
+-   ☐ No download or media-processing feature regressed.
+-   ☐ Optimized APK installs and runs.
+-   ☐ Download tests pass.
+-   ☐ Before/after APK sizes documented.
+
+If no safe optimization is found, keep the current packaging and explain
+the evidence.
+
+============================================================ 7. UI AND
+USER EXPERIENCE BOUNDARIES
+============================================================
+
+Do not redesign the entire application.
+
+Add only the screens, controls, and states needed for: - Background
+download status and recovery. - Cookie management. - Internal browser
+login. - cookies.txt import. - Cookie profile selection. - Clear errors
+and battery guidance, if needed.
+
+Follow the existing approved DROP design system.
+
+Preserve current themes and user preferences.
+
+All new UI must: - Support the app’s existing language behavior. - Work
+with right-to-left Arabic where applicable. - Provide clear loading,
+success, empty, and error states. - Avoid exposing secrets. - Remain
+usable on small Android screens.
+
+Do not add decorative controls that do not perform real actions.
+
+============================================================ 8.
+IMPLEMENTATION AND CHANGE CONTROL
+============================================================
+
+Before coding:
+
+1.  Inspect the cleaned repository and current application architecture.
+2.  Identify the exact files and modules involved.
+3.  Trace the existing download lifecycle.
+4.  Verify the actual cookie requirements of the downloader engine.
+5.  Determine whether internal-browser cookie extraction is technically
+    supported.
+6.  Measure the current APK size and inspect its contents.
+7.  Create a staged implementation plan.
+8.  Identify risks and tests for each change.
+
+During implementation:
+
+-   Make small, focused changes.
+-   Preserve existing architecture unless a documented technical
+    limitation requires a change.
+-   Do not replace dependencies without explicit approval.
+-   Do not rewrite unrelated modules.
+-   Do not change signing configuration.
+-   Do not change application identity or package names.
+-   Do not claim functionality is complete before testing it.
+-   Keep secrets out of logs and test artifacts.
+
+After each workstream: 1. Build the project. 2. Run relevant unit tests.
+3. Run relevant integration or instrumentation tests where available. 4.
+Inspect the Git diff. 5. Verify protected files remain unchanged. 6.
+Record any test that could not be run.
+
+If a test fails, investigate the actual cause. Do not hide failures or
+weaken tests just to obtain a green result.
+
+============================================================ 9. REQUIRED
+TEST MATRIX ============================================================
+
+BACKGROUND DOWNLOADS
+
+Test at minimum: - [ ] Download while DROP is in the foreground. - [ ]
+Download after switching to another application. - [ ] Download with the
+screen locked. - [ ] Download during temporary network loss. - [ ]
+Download after network restoration. - [ ] Pause and resume. - [ ] Cancel
+during active transfer. - [ ] Restart the app during a download. - [ ]
+Handle insufficient storage. - [ ] Handle a server that does not support
+resume. - [ ] Handle notification permission denial. - [ ] Verify
+notification and download state accuracy.
+
+COOKIE SUPPORT
+
+-   ☐ Login in the internal browser on a supported test website.
+-   ☐ Extract cookies through the actual supported mechanism.
+-   ☐ Complete an authenticated test download.
+-   ☐ Import a valid cookies.txt file.
+-   ☐ Reject an invalid cookies.txt file.
+-   ☐ Replace an existing cookie profile.
+-   ☐ Delete a cookie profile.
+-   ☐ Test expired authentication.
+-   ☐ Verify no secret values appear in logs.
+-   ☐ Verify no credentials are transmitted to DROP infrastructure.
+-   ☐ Verify cookies are not sent to unrelated domains.
+
+APK AND REGRESSION
+
+-   ☐ Record before/after APK size.
+-   ☐ Install the release candidate on a clean test device.
+-   ☐ Install as an update over the previous published version, using
+    the same signing identity.
+-   ☐ Verify the application launches.
+-   ☐ Verify core download functionality.
+-   ☐ Verify audio/video processing where supported.
+-   ☐ Verify file saving and playback.
+-   ☐ Verify existing themes and navigation.
+-   ☐ Verify Arabic and RTL layouts.
+-   ☐ Verify no required native component is missing.
+
+A test that cannot be executed must be marked NOT RUN with a reason.
+
+============================================================ 10.
+VERSIONING AND RELEASE PROCESS
+============================================================
+
+Target release: v1.2.0
+
+Do not change version values until the project owner authorizes the
+release preparation step.
+
+When the release candidate is approved: - Choose the correct versionCode
+increment based on the actual current value. - Set the intended
+versionName to v1.2.0. - Preserve the existing applicationId and signing
+continuity. - Build the APK through Manus using the established fixed
+signing key. - Install and test the APK on a real Android device. -
+Verify that it updates the existing v1.1.1 installation. - Manually
+upload the tested APK to GitHub Releases. - Publish the release
+manually. - Confirm that the official website reflects the new published
+release.
+
+GitHub Actions must remain limited to checks and tests. It must not
+build, sign, or publish the APK.
+
+Do not publish a release automatically as part of development.
+
+============================================================ 11.
+REQUIRED FINAL REPORT
+============================================================
+
+At the end of Phase 2, provide:
+
+A. Implementation summary Describe the actual changes in each
+workstream.
+
+B. Changed files List every modified, added, and deleted file with a
+reason.
+
+C. Background download results Explain the implementation, Android
+execution strategy, limitations, and test evidence.
+
+D. Cookie support results Explain: - Internal browser implementation. -
+Actual extraction mechanism. - Websites tested. - cookies.txt import. -
+Local storage and security controls. - Known compatibility limitations.
+
+E. APK size analysis Provide: - Baseline size. - Final size. - Size
+difference. - Main size contributors. - Optimizations applied or
+rejected, with reasons.
+
+F. Test report For every test, report PASS, FAIL, or NOT RUN, with
+evidence.
+
+G. Protected configuration audit Confirm: - Signing configuration
+preserved. - applicationId preserved. - namespace preserved. - Package
+names preserved. - Licenses preserved. - Third-party notices
+preserved. - Required engine components preserved.
+
+H. Known issues List unresolved defects and limitations honestly.
+
+I. Release readiness Choose one: - READY FOR MANUAL RELEASE TESTING. -
+NOT READY — FIXES REQUIRED.
+
+Do not claim release readiness if critical tests have not passed.
+
+============================================================ 12. FINAL
+DEVELOPMENT PRINCIPLE
+============================================================
+
+Build v1.2.0 by improving the existing DROP Downloader, not by replacing
+it.
+
+Reliability, security, compatibility, and verifiable behavior are more
+important than adding features quickly or reducing APK size at any cost.
+
+Inspect first. Measure before optimizing. Implement incrementally. Test
+real behavior. Preserve the working project.
+
+PHASE 2 IS COMPLETE ONLY WHEN THE REQUIRED FEATURES HAVE BEEN
+IMPLEMENTED AND THEIR ACCEPTANCE TESTS HAVE BEEN VERIFIED.

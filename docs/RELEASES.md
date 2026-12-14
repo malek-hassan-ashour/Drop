@@ -27,16 +27,31 @@ This document describes how official **DROP Downloader** releases are structured
 
 ---
 
-## Actual Release & CI Workflow
+## Official Release Process
 
-Production releases follow a verified hybrid workflow:
+Production releases of **DROP Downloader** follow a manual, verified distribution pipeline:
 
-1. **Source Maintenance:** Changes are committed and validated in `malekhassan384-ship-it/Drop`.
-2. **GitHub Actions (Quality Checks Only):** [`.github/workflows/android.yml`](../.github/workflows/android.yml) and [`.github/workflows/android_ci.yml`](../.github/workflows/android_ci.yml) run `./gradlew :app:testDebugUnitTest --no-daemon` and build verification checks. GitHub Actions does **not** auto-publish production releases.
-3. **Production APK Build (Manus):** The production release APK is built via Manus in the cloud.
-4. **Real-Device Verification:** The developer installs and verifies the APK on a real Android device.
-5. **Manual GitHub Release Upload:** The verified APK (named e.g. `DROP-vX.Y.Z.apk`) is manually uploaded to GitHub Releases.
-6. **Automatic Website & In-App Detection:** [drop-website-one.vercel.app](https://drop-website-one.vercel.app/) and the in-app updater (`UpdateUtil`) automatically detect and serve the published GitHub Release.
+1. **Update and commit source code** to the official GitHub repository (`malekhassan384-ship-it/Drop`).
+2. **Use Manus to build the APK** from the verified repository state.
+3. **Verify the APK signature** uses the established, consistent Manus signing configuration (`debugConfig` in `app/build.gradle.kts`, preserving upgrade compatibility over published `v1.1.1`).
+4. **Install and test the APK on a real Android device** across download, scheduling, playback, and UI flows.
+5. **Verify installation and update compatibility** cleanly over existing installations.
+6. **Create a GitHub Release manually** in `malekhassan384-ship-it/Drop`.
+7. **Upload the APK manually** as a release asset (for example, `DROP-vX.Y.Z.apk`).
+8. **Publish the release** with accurate release notes.
+9. **Allow the official website** (`https://drop-website-one.vercel.app/`) **to retrieve and display the latest published release automatically.**
+
+---
+
+## Role of GitHub Actions vs. Official Releases
+
+- **GitHub Actions does not build APK files** for release distribution.
+- **GitHub Actions does not sign APK files.**
+- **GitHub Actions does not publish GitHub Releases.**
+- **The developer manually uploads the final tested APK** built via Manus.
+- **The official website uses the published GitHub Release as its update source.**
+
+GitHub Actions workflows ([`.github/workflows/android.yml`](../.github/workflows/android.yml) and [`.github/workflows/android_ci.yml`](../.github/workflows/android_ci.yml)) are limited strictly to repository validation, Gradle configuration checks, and unit tests.
 
 ---
 
@@ -46,7 +61,7 @@ Before publishing a new GitHub Release:
 
 1. Confirm `versionCode` and `versionName` match across `buildSrc/src/main/kotlin/Version.kt` and `app/build.gradle.kts`.
 2. Update [CHANGELOG.md](../CHANGELOG.md) with user-facing changes, fixes, and compatibility notes.
-3. Verify local tests and build pass (`./gradlew :app:testDebugUnitTest --no-daemon` and `./gradlew assembleRelease --no-daemon`).
-4. Build the production APK via Manus and test core download, scheduling, player, and theme flows on a real Android device.
-5. Upload the verified APK (`DROP-vX.Y.Z.apk`) manually to GitHub Releases with clean release notes.
+3. Verify repository checks pass (`./gradlew help --no-daemon` and `./gradlew :app:testDebugUnitTest --no-daemon`).
+4. Build the production APK via Manus, verify signing compatibility, and test on a real Android device.
+5. Upload the verified `.apk` manually to GitHub Releases with clean release notes.
 6. Confirm that `https://drop-website-one.vercel.app/` and the in-app **Check for updates** flow detect the published release cleanly.

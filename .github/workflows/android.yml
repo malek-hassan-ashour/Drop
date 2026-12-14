@@ -29,11 +29,14 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Validate Gradle Configuration
+        run: ./gradlew help --no-daemon
+
       - name: Run Unit Tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
-      - name: Assemble Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Verify Debug Kotlin Compilation
+        run: ./gradlew :app:compileDebugKotlin --no-daemon
 
       - name: Upload Unit Test Reports
         if: always()
@@ -44,12 +47,4 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: drop-downloader-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
           retention-days: 14

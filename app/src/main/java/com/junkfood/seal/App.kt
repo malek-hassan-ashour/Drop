@@ -32,7 +32,7 @@ import com.junkfood.seal.ui.page.settings.network.CookiesViewModel
 import com.junkfood.seal.ui.page.videolist.VideoListViewModel
 import com.junkfood.seal.util.AUDIO_DIRECTORY
 import com.junkfood.seal.util.COMMAND_DIRECTORY
-import com.junkfood.seal.util.DownloadUtil
+import com.junkfood.seal.util.CookieVault
 import com.junkfood.seal.util.FileUtil
 import com.junkfood.seal.util.FileUtil.createEmptyFile
 import com.junkfood.seal.util.FileUtil.getCookiesFile
@@ -101,9 +101,12 @@ class App : Application() {
             runCatching {
                 ensureEngineInitializedBlocking()
                 runCatching {
-                    DownloadUtil.getCookiesContentFromDatabase().getOrNull()?.let {
-                        FileUtil.writeContentToFile(it, getCookiesFile())
+                    val legacyCookiesFile = getCookiesFile()
+                    if (legacyCookiesFile.exists()) {
+                        legacyCookiesFile.delete()
                     }
+                    CookieVault.purgeStaleTempFiles()
+                    CookieVault.migrateLegacyProfiles()
                 }
                 runCatching { UpdateUtil.deleteOutdatedApk() }
             }.onFailure { th ->
@@ -226,10 +229,22 @@ class App : Application() {
                 if (isServiceRunning || isServiceBindingRequested) return
                 isServiceBindingRequested = true
             }
+            val appCtx = context.applicationContext
             runCatching {
-                Intent(context.applicationContext, DownloadService::class.java).also { intent ->
+                Intent(appCtx, DownloadService::class.java).apply {
+                    action = DownloadService.ACTION_START_SERVICE
+                }.also { intent ->
+                    runCatching {
+                        androidx.core.content.ContextCompat.startForegroundService(appCtx, intent)
+                    }.onFailure { fgsErr ->
+                        android.util.Log.w(
+                            "App",
+                            "startForegroundService not permitted in current state; falling back to bindService",
+                            fgsErr,
+                        )
+                    }
                     val bound =
-                        context.applicationContext.bindService(
+                        appCtx.bindService(
                             intent,
                             connection,
                             Context.BIND_AUTO_CREATE,
@@ -253,8 +268,12 @@ class App : Application() {
                     true
                 }
             if (shouldUnbind) {
-                runCatching { context.applicationContext.unbindService(connection) }
+                val appCtx = context.applicationContext
+                runCatching { appCtx.unbindService(connection) }
                     .onFailure { it.printStackTrace() }
+                runCatching {
+                    appCtx.stopService(Intent(appCtx, DownloadService::class.java))
+                }
             }
         }
 

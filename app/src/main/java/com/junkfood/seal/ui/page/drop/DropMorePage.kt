@@ -102,6 +102,22 @@ import com.junkfood.seal.util.UpdateManager
 import com.junkfood.seal.util.UpdateUtil
 import com.junkfood.seal.util.YT_DLP_VERSION
 import com.yausername.youtubedl_android.YoutubeDL
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.Cookie
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import com.junkfood.seal.util.NotificationUtil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -124,10 +140,29 @@ fun DropMorePage(
     var isUpdatingYtdlp by remember { mutableStateOf(false) }
     var showMorePreferences by remember { mutableStateOf(false) }
     var showSoundDialog by remember { mutableStateOf(false) }
+    var showBatteryDialog by remember { mutableStateOf(false) }
     var soundRefreshKey by remember { mutableIntStateOf(0) }
     var engineReady by remember { mutableStateOf(App.isEngineInitialized) }
     val manualUpdateState by UpdateManager.manualState.collectAsStateWithLifecycle()
     val soundSummary = rememberCompletionSoundSummary(soundRefreshKey)
+    val notificationsEnabled = remember(soundRefreshKey) { NotificationUtil.areNotificationsEnabled() }
+    val powerManager = remember { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }
+    var isIgnoringBattery by remember {
+        mutableStateOf(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+            } else {
+                true
+            }
+        )
+    }
+    val batterySettingsLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                isIgnoringBattery =
+                    powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+            }
+        }
 
     LaunchedEffect(Unit) {
         if (!engineReady) {
@@ -444,6 +479,84 @@ fun DropMorePage(
                                     )
                                 },
                             )
+
+                            if (!notificationsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                HorizontalDivider(
+                                    color = colors.border,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
+                                SettingsSimpleRow(
+                                    icon = Icons.Outlined.NotificationsOff,
+                                    title = stringResource(R.string.drop_notif_disabled_title),
+                                    subtitle = stringResource(R.string.drop_notif_disabled_desc),
+                                    testTag = "settings_notifications_disabled_row",
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                                }
+                                            )
+                                        }
+                                    },
+                                    trailing = {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            tint = colors.textSecondary,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    },
+                                )
+                            }
+
+                            HorizontalDivider(
+                                color = colors.border,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+
+                            // Cookies & Site Sign-In
+                            SettingsSimpleRow(
+                                icon = Icons.Outlined.Cookie,
+                                title = stringResource(R.string.drop_cookies_settings_title),
+                                subtitle = stringResource(R.string.drop_cookies_settings_desc),
+                                testTag = "settings_cookies_row",
+                                onClick = { onNavigateTo(Route.COOKIE_PROFILE) },
+                                trailing = {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                        contentDescription = null,
+                                        tint = colors.textSecondary,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                },
+                            )
+
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                HorizontalDivider(
+                                    color = colors.border,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
+                                SettingsSimpleRow(
+                                    icon = Icons.Outlined.BatteryChargingFull,
+                                    title = stringResource(R.string.drop_battery_title),
+                                    subtitle =
+                                        stringResource(
+                                            if (isIgnoringBattery) R.string.drop_battery_unrestricted
+                                            else R.string.drop_battery_restricted
+                                        ),
+                                    testTag = "settings_battery_optimization_row",
+                                    onClick = { showBatteryDialog = true },
+                                    trailing = {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            tint = colors.textSecondary,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    },
+                                )
+                            }
 
                             HorizontalDivider(
                                 color = colors.border,
@@ -777,6 +890,62 @@ fun DropMorePage(
         NotificationSoundDialog(
             onDismiss = { showSoundDialog = false },
             onPreferenceChanged = { soundRefreshKey++ },
+        )
+    }
+
+    if (showBatteryDialog && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        AlertDialog(
+            onDismissRequest = { showBatteryDialog = false },
+            containerColor = colors.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.drop_battery_dialog_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.text,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.drop_battery_dialog_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showBatteryDialog = false
+                        val reqIntent =
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = Uri.parse("package:${context.packageName}")
+                            }
+                        val launched =
+                            runCatching {
+                                batterySettingsLauncher.launch(reqIntent)
+                                true
+                            }.getOrDefault(false)
+                        if (!launched) {
+                            runCatching {
+                                batterySettingsLauncher.launch(
+                                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                )
+                            }
+                        }
+                    },
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = colors.ctaContainer,
+                            contentColor = colors.onCta,
+                        ),
+                ) {
+                    Text(stringResource(R.string.drop_battery_open_settings))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBatteryDialog = false }) {
+                    Text(stringResource(R.string.close), color = colors.text)
+                }
+            },
         )
     }
 }

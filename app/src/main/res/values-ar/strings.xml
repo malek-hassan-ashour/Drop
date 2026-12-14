@@ -789,4 +789,66 @@
     <string name="drop_update_install">تثبيت التحديث</string>
     <string name="drop_update_open_releases">فتح صفحة الإصدارات</string>
     <string name="drop_update_hide">إخفاء</string>
+
+    <!-- DROP Phase 2: Background Reliability & Error Categories (Arabic) -->
+    <string name="drop_error_invalid_url_title">رابط غير صالح</string>
+    <string name="drop_error_invalid_url_action">تحقق من صيغة الرابط وتأكد من أنه يبدأ بـ http:// أو https://.</string>
+    <string name="drop_error_rate_limit_title">تم بلوغ حد الطلبات من الموقع</string>
+    <string name="drop_error_rate_limit_action">تم إرسال طلبات كثيرة. انتظر قليلاً ثم أعد المحاولة أو استخدم جلسة ملفات ارتباط.</string>
+    <string name="drop_error_storage_permission_title">خطأ في أذونات التخزين أو الوجهة</string>
+    <string name="drop_error_storage_permission_action">تحقق من أذونات مجلد التنزيل أو اختر مجلدًا آخر من الإعدادات.</string>
+    <string name="drop_error_insufficient_storage_action">فرّغ مساحة تخزين على الجهاز ثم أعد المحاولة.</string>
+    <string name="drop_error_engine_title">خطأ في محرك التنزيل</string>
+    <string name="drop_error_engine_action">حدّث محرك التنزيل من صفحة المزيد أو راجع سجل المهمة للتفاصيل.</string>
+    <string name="drop_error_ffmpeg_title">فشل معالجة الوسائط (FFmpeg)</string>
+    <string name="drop_error_ffmpeg_action">جرّب صيغة أخرى أو أوقف تضمين الصورة المصغرة والترجمة لهذه المهمة.</string>
+    <string name="drop_error_unknown_title">فشل غير متوقع في التنزيل</string>
+    <string name="drop_error_unknown_action">تحقق من الاتصال وراجع سجل المهمة ثم أعد المحاولة.</string>
+
+    <string name="drop_waiting_for_network">بانتظار عودة الشبكة…</string>
+    <string name="drop_retrying_attempt">إعادة المحاولة (%1$d/%2$d)…</string>
+    <string name="drop_paused_resumable">متوقف مؤقتًا • تم حفظ الجزء المنزّل</string>
+    <string name="drop_paused_no_resume">متوقف مؤقتًا • قد يبدأ من البداية</string>
+    <string name="drop_service_active_count">جارٍ تنزيل %1$d مهام نشطة</string>
+    <string name="drop_service_paused_timeout">تم الإيقاف المؤقت بأمان بسبب حد وقت الخلفية في Android</string>
+    <string name="drop_notif_disabled_title">الإشعارات معطّلة</string>
+    <string name="drop_notif_disabled_desc">تستمر التنزيلات، لكن لن يظهر شريط التقدم في الخلفية حتى يتم السماح بالإشعارات.</string>
+    <string name="drop_battery_title">تحسين البطارية في الخلفية</string>
+    <string name="drop_battery_unrestricted">غير مقيد — تم إيقاف تقييد النظام</string>
+    <string name="drop_battery_restricted">التحسين القياسي مفعّل — قد يوقف التنزيلات في الخلفية على بعض الأجهزة</string>
+    <string name="drop_battery_dialog_title">إعدادات البطارية في الخلفية</string>
+    <string name="drop_battery_dialog_body">يختلف سلوك الخلفية باختلاف إصدار Android والشركة المصنعة للجهاز. اختيار وضع \"غير مقيد\" لـ DROP في إعدادات البطارية قد يقلل الإيقاف المفاجئ، لكن Android لا يضمن استمرار التنفيذ بلا انقطاع في جميع الحالات.</string>
+    <string name="drop_battery_open_settings">فتح إعدادات البطارية</string>
+    <string name="drop_retry_count_badge">المحاولات: %1$d</string>
+
+    <!-- DROP Phase 2: Secure Cookie Support (Arabic) -->
+    <string name="drop_cookies_settings_title">ملفات الارتباط وتسجيل الدخول</string>
+    <string name="drop_cookies_settings_desc">إدارة الجلسات المشفّرة محليًا واستيراد cookies.txt</string>
+    <string name="drop_cookies_security_banner">تعمل ملفات الارتباط كمفاتيح دخول نشطة لحسابك. يقوم DROP بتشفيرها وحفظها محليًا على هذا الجهاز فقط ولا يرسلها لأي خادم ولا يكتبها في السجلات. لا تشارك ملفات الارتباط أبدًا.</string>
+    <string name="drop_cookies_method_browser">تسجيل الدخول عبر المتصفح الداخلي</string>
+    <string name="drop_cookies_method_browser_desc">افتح الموقع داخل DROP وسجّل الدخول مباشرة ثم احفظ ملفات ارتباط الجلسة</string>
+    <string name="drop_cookies_method_import">استيراد ملف cookies.txt</string>
+    <string name="drop_cookies_method_import_desc">اختر ملف cookies.txt بصيغة Netscape عبر منتقي ملفات النظام</string>
+    <string name="drop_cookies_browser_compat_note">قد تمنع بعض المواقع (مثل حسابات Google/YouTube) تسجيل الدخول في المتصفح المدمج. إذا تم الحظر استخدم خيار استيراد cookies.txt بدلاً منه.</string>
+    <string name="drop_cookies_save_session">حفظ ملفات ارتباط الجلسة</string>
+    <string name="drop_cookies_saving">جارٍ استخراج ملفات الارتباط والتحقق منها…</string>
+    <string name="drop_cookies_saved_success">تم حفظ %1$d ملف ارتباط مشفر لـ %2$s</string>
+    <string name="drop_cookies_browser_empty">لم يتم العثور على ملفات ارتباط صالحة بعد. سجّل الدخول في الموقع أولاً، أو استخدم استيراد cookies.txt إذا كان الموقع يحظر المتصفح المدمج.</string>
+    <string name="drop_cookies_browser_blocked">يبدو أن هذا الموقع يقيّد تسجيل الدخول عبر المتصفح المدمج. يرجى استخدام استيراد cookies.txt بدلاً من ذلك.</string>
+    <string name="drop_cookies_import_invalid">تعذر استيراد ملف cookies.txt: %1$s</string>
+    <string name="drop_cookies_import_success">تم استيراد %1$d ملف ارتباط مشفر لـ %2$s</string>
+    <string name="drop_cookies_source_browser">المتصفح</string>
+    <string name="drop_cookies_source_imported">مستورد</string>
+    <string name="drop_cookies_status_ready">جاهز</string>
+    <string name="drop_cookies_status_expired">منتهي الصلاحية</string>
+    <string name="drop_cookies_status_key_reset">تمت إعادة ضبط المفتاح — يلزم الاستبدال</string>
+    <string name="drop_cookies_count_meta">%1$d ملف ارتباط • %2$s</string>
+    <string name="drop_cookies_replace">استبدال</string>
+    <string name="drop_cookies_relogin">تسجيل الدخول</string>
+    <string name="drop_cookies_delete_confirm_desc">هل تريد حذف جلسة ملفات الارتباط المشفرة لـ \"%1$s\"؟ سيتم أيضًا مسح أي نسخة مؤقتة مرتبطة بالمهام.</string>
+    <string name="drop_cookies_clear_all_desc">هل تريد مسح جميع جلسات ملفات الارتباط المشفرة نهائيًا ومسح ملفات ارتباط المتصفح المدمج على هذا الجهاز؟</string>
+    <string name="drop_cookies_scope_auto">مطابقة تلقائية: %1$s</string>
+    <string name="drop_cookies_scope_none">لا توجد ملفات ارتباط محفوظة تطابق %1$s</string>
+    <string name="drop_cookies_scope_selected">ملفات الارتباط المستخدمة: %1$s</string>
+    <string name="drop_cookies_profile_expired_hint">انتهت صلاحية ملفات الارتباط لهذا الموقع. يرجى استبدالها أو تسجيل الدخول مجددًا.</string>
 </resources>

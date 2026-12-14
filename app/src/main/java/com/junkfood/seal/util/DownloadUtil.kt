@@ -1,11 +1,8 @@
 package com.junkfood.seal.util
 
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteDatabase.OPEN_READONLY
 import android.media.MediaCodecList
 import android.os.Build
 import android.util.Log
-import android.webkit.CookieManager
 import androidx.annotation.CheckResult
 import com.junkfood.seal.App
 import com.junkfood.seal.App.Companion.audioDownloadDir
@@ -21,15 +18,12 @@ import com.junkfood.seal.Downloader.toNotificationId
 import com.junkfood.seal.R
 import com.junkfood.seal.database.objects.CommandTemplate
 import com.junkfood.seal.database.objects.DownloadedVideoInfo
-import com.junkfood.seal.ui.page.settings.network.Cookie
 import com.junkfood.seal.util.FileUtil.getArchiveFile
 import com.junkfood.seal.util.FileUtil.getConfigFile
-import com.junkfood.seal.util.FileUtil.getCookiesFile
 import com.junkfood.seal.util.FileUtil.getExternalTempDir
 import com.junkfood.seal.util.FileUtil.getFileName
 import com.junkfood.seal.util.FileUtil.getSdcardTempDir
 import com.junkfood.seal.util.FileUtil.moveFilesToSdcard
-import com.junkfood.seal.util.PreferenceUtil.COOKIE_HEADER
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.PreferenceUtil.getInt
 import com.junkfood.seal.util.PreferenceUtil.getString
@@ -41,20 +35,12 @@ import com.yausername.youtubedl_android.YoutubeDLResponse
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 object DownloadUtil {
-
-    object CookieScheme {
-        const val NAME = "name"
-        const val VALUE = "value"
-        const val SECURE = "is_secure"
-        const val EXPIRY = "expires_utc"
-        const val HOST = "host_key"
-        const val PATH = "path"
-    }
 
     private val jsonFormat = Json { ignoreUnknownKeys = true }
 
@@ -295,50 +281,58 @@ object DownloadUtil {
         var lastResult: Result<YoutubeDLInfo> = Result.failure(IllegalStateException("Unknown error"))
         for ((attemptIndex, clientProfile) in profiles.withIndex()) {
             val attemptResult =
-                YoutubeDL.runCatching {
-                    val request = YoutubeDLRequest(playlistURL)
-                    with(request) {
-                        addOption("--flat-playlist")
-                        addOption("--dump-single-json")
-                        addOption("-o", BASENAME)
-                        addOption("-R", "3")
-                        addOption("--socket-timeout", "20")
-                        if (attemptIndex > 0) {
-                            addOption("--no-cache-dir")
-                        }
-                        downloadPreferences.run {
-                            if (extractAudio) {
-                                addOption("-x")
-                            }
-                            applyFormatSorter(this, toFormatSorter())
-                            if (proxy) {
-                                enableProxy(proxyUrl)
-                            }
-                            if (forceIpv4) {
-                                addOption("-4")
-                            }
-                            applyCookiesAndUserAgent(cookies, userAgentString)
-                            applyYoutubeExtractorArgs(
-                                url = playlistURL,
-                                playerClients = clientProfile,
-                                skipTranslatedSubs = autoSubtitle && !autoTranslatedSubtitles,
-                            )
-                            if (restrictFilenames) {
-                                addOption("--restrict-filenames")
-                            }
-                        }
+                withScopedCookieFile(
+                    targetUrl = playlistURL,
+                    preferences = downloadPreferences,
+                ) { tempCookieFile, cookieNotice ->
+                    if (cookieNotice != null) {
+                        Log.w(TAG, cookieNotice)
                     }
-                    val output =
-                        UpdateUtil.withYtDlpExecutionLock {
-                            YoutubeDL.getInstance().execute(request, playlistURL).out
-                        }
-                    output.run {
-                        val playlistInfo = jsonFormat.decodeFromString<PlaylistResult>(this)
-                        if (playlistInfo.type != "playlist") {
-                            jsonFormat.decodeFromString<VideoInfo>(this).also { info ->
-                                recordExtractedClientProfile(playlistURL, info, clientProfile)
+                    YoutubeDL.runCatching {
+                        val request = YoutubeDLRequest(playlistURL)
+                        with(request) {
+                            addOption("--flat-playlist")
+                            addOption("--dump-single-json")
+                            addOption("-o", BASENAME)
+                            addOption("-R", "3")
+                            addOption("--socket-timeout", "20")
+                            if (attemptIndex > 0) {
+                                addOption("--no-cache-dir")
                             }
-                        } else playlistInfo
+                            downloadPreferences.run {
+                                if (extractAudio) {
+                                    addOption("-x")
+                                }
+                                applyFormatSorter(this, toFormatSorter())
+                                if (proxy) {
+                                    enableProxy(proxyUrl)
+                                }
+                                if (forceIpv4) {
+                                    addOption("-4")
+                                }
+                                applyCookiesAndUserAgent(tempCookieFile, userAgentString)
+                                applyYoutubeExtractorArgs(
+                                    url = playlistURL,
+                                    playerClients = clientProfile,
+                                    skipTranslatedSubs = autoSubtitle && !autoTranslatedSubtitles,
+                                )
+                                if (restrictFilenames) {
+                                    addOption("--restrict-filenames")
+                                }
+                            }
+                        }
+                        val output =
+                            UpdateUtil.withYtDlpExecutionLock {
+                                YoutubeDL.getInstance().execute(request, playlistURL).out
+                            }
+                        output.run {
+                            val playlistInfo = jsonFormat.decodeFromString<PlaylistResult>(this)
+                            if (playlistInfo.type != "playlist") {
+                                jsonFormat.decodeFromString<VideoInfo>(this).also { info ->
+                                    recordExtractedClientProfile(playlistURL, info, clientProfile)
+                                }
+                            } else playlistInfo
+                        }
                     }
                 }
             lastResult = attemptResult
@@ -375,6 +369,7 @@ object DownloadUtil {
         preferences: DownloadPreferences = DownloadPreferences.createFromPreferences(),
         youtubePlayerClients: String? = null,
         noCacheDir: Boolean = false,
+        tempCookieFile: File? = null,
     ): YoutubeDLRequest =
         with(preferences) {
             YoutubeDLRequest(url).apply {
@@ -389,7 +384,7 @@ object DownloadUtil {
                     addOption("--no-cache-dir")
                 }
                 applyFormatSorter(this@with, toFormatSorter())
-                applyCookiesAndUserAgent(cookies, userAgentString)
+                applyCookiesAndUserAgent(tempCookieFile, userAgentString)
                 if (proxy) {
                     enableProxy(proxyUrl)
                 }
@@ -436,15 +431,25 @@ object DownloadUtil {
             attemptLogger?.invoke(
                 "[extract #${attemptIndex + 1}] client=${clientProfile ?: "default"}"
             )
-            val request =
-                buildInfoRequest(
-                    url = url,
-                    playlistIndex = playlistIndex,
+            val attemptResult =
+                withScopedCookieFile(
+                    targetUrl = url,
                     preferences = preferences,
-                    youtubePlayerClients = clientProfile,
-                    noCacheDir = attemptIndex > 0,
-                )
-            val attemptResult = getVideoInfo(request, taskKey)
+                ) { tempCookieFile, cookieNotice ->
+                    if (cookieNotice != null) {
+                        attemptLogger?.invoke("[cookies] $cookieNotice")
+                    }
+                    val request =
+                        buildInfoRequest(
+                            url = url,
+                            playlistIndex = playlistIndex,
+                            preferences = preferences,
+                            youtubePlayerClients = clientProfile,
+                            noCacheDir = attemptIndex > 0,
+                            tempCookieFile = tempCookieFile,
+                        )
+                    getVideoInfo(request, taskKey)
+                }
             lastResult = attemptResult
             val info = attemptResult.getOrNull()
             if (info != null) {
@@ -456,7 +461,7 @@ object DownloadUtil {
             }
             val err = attemptResult.exceptionOrNull() ?: continue
             attemptLogger?.invoke(
-                "[extract #${attemptIndex + 1}] error: ${err.message ?: err.javaClass.simpleName}"
+                "[extract #${attemptIndex + 1}] error: ${SecretRedactor.redact(err.message ?: err.javaClass.simpleName)}"
             )
             if (attemptIndex >= profiles.lastIndex || !shouldRetryYoutubeError(url, err)) {
                 return attemptResult
@@ -523,6 +528,7 @@ object DownloadUtil {
         val forceIpv4: Boolean,
         val mergeAudioStream: Boolean,
         val mergeToMkv: Boolean,
+        val cookieProfileId: Int? = null,
     ) {
         companion object {
             val EMPTY =
@@ -578,9 +584,10 @@ object DownloadUtil {
                     mergeAudioStream = false,
                     mergeToMkv = false,
                     useCustomAudioPreset = false,
+                    cookieProfileId = null,
                 )
 
-            fun createFromPreferences(): DownloadPreferences {
+            fun createFromPreferences(cookieProfileId: Int? = null): DownloadPreferences {
                 val downloadSubtitle = SUBTITLE.getBoolean()
                 val embedSubtitle = EMBED_SUBTITLE.getBoolean()
                 return DownloadPreferences(
@@ -637,6 +644,7 @@ object DownloadUtil {
                     mergeAudioStream = false,
                     mergeToMkv =
                         (downloadSubtitle && embedSubtitle) || MERGE_OUTPUT_MKV.getBoolean(),
+                    cookieProfileId = cookieProfileId,
                 )
             }
         }
@@ -672,23 +680,44 @@ object DownloadUtil {
         return hasListParam && !hasVideoParam
     }
 
+    private inline fun <T> withScopedCookieFile(
+        targetUrl: String,
+        preferences: DownloadPreferences,
+        block: (tempCookieFile: File?, cookieNotice: String?) -> T,
+    ): T {
+        if (!preferences.cookies) {
+            return block(null, null)
+        }
+        val knownUrls =
+            runCatching { runBlocking(Dispatchers.IO) { DatabaseUtil.getCookieProfileList() } }
+                .getOrDefault(emptyList())
+                .associate { it.id to it.url }
+
+        return CookieVault.withTempCookieFileForUrl(
+            targetUrl = targetUrl,
+            preferredProfileId = preferences.cookieProfileId,
+            knownProfileUrls = knownUrls,
+        ) { resolution, tempFile ->
+            val notice =
+                when (resolution) {
+                    is CookieResolution.Matched -> null
+                    is CookieResolution.Expired ->
+                        "Saved cookies for ${resolution.displayUrl} have expired; skipping expired session."
+                    is CookieResolution.KeyResetNeeded ->
+                        "Encrypted cookie key for ${resolution.displayUrl} was reset; replace session cookies."
+                    CookieResolution.NoMatch ->
+                        "No saved cookies match target host; skipping --cookies."
+                }
+            block(tempFile, notice)
+        }
+    }
+
     private fun YoutubeDLRequest.applyCookiesAndUserAgent(
-        useCookies: Boolean,
+        tempCookieFile: File?,
         userAgentString: String,
     ): YoutubeDLRequest = apply {
-        if (useCookies) {
-            val cookiesFile = context.getCookiesFile()
-            if (!cookiesFile.exists() || cookiesFile.length() == 0L) {
-                getCookiesContentFromDatabase()
-                    .getOrNull()
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { FileUtil.writeContentToFile(it, cookiesFile) }
-            }
-            if (cookiesFile.exists() && cookiesFile.length() > 0L) {
-                addOption("--cookies", cookiesFile.absolutePath)
-            } else {
-                Log.w(TAG, "Cookies enabled but cookies.txt is missing or empty; skipping --cookies")
-            }
+        if (tempCookieFile != null && tempCookieFile.exists() && tempCookieFile.length() > 0L) {
+            addOption("--cookies", tempCookieFile.absolutePath)
         }
         val sanitizedUa = userAgentString.replace("\r", "").replace("\n", "").trim()
         if (sanitizedUa.isNotEmpty()) {
@@ -705,65 +734,6 @@ object DownloadUtil {
 
     private fun YoutubeDLRequest.useDownloadArchive(): YoutubeDLRequest =
         this.addOption("--download-archive", context.getArchiveFile().absolutePath)
-
-    @CheckResult
-    fun getCookieListFromDatabase(): Result<List<Cookie>> = runCatching {
-        CookieManager.getInstance().run {
-            if (!hasCookies()) throw Exception("There is no cookies in the database!")
-            flush()
-        }
-        SQLiteDatabase.openDatabase(
-                context.dataDir.resolve("app_webview/Default/Cookies").absolutePath,
-                null,
-                OPEN_READONLY,
-            )
-            .run {
-                val projection =
-                    arrayOf(
-                        CookieScheme.HOST,
-                        CookieScheme.EXPIRY,
-                        CookieScheme.PATH,
-                        CookieScheme.NAME,
-                        CookieScheme.VALUE,
-                        CookieScheme.SECURE,
-                    )
-                val cookieList = mutableListOf<Cookie>()
-                query("cookies", projection, null, null, null, null, null).run {
-                    while (moveToNext()) {
-                        val expiry = getLong(getColumnIndexOrThrow(CookieScheme.EXPIRY))
-                        val name = getString(getColumnIndexOrThrow(CookieScheme.NAME))
-                        val value = getString(getColumnIndexOrThrow(CookieScheme.VALUE))
-                        val path = getString(getColumnIndexOrThrow(CookieScheme.PATH))
-                        val secure = getLong(getColumnIndexOrThrow(CookieScheme.SECURE)) == 1L
-                        val hostKey = getString(getColumnIndexOrThrow(CookieScheme.HOST))
-
-                        val host = if (hostKey.isNotEmpty() && hostKey[0] != '.') ".$hostKey" else hostKey
-                        cookieList.add(
-                            Cookie(
-                                domain = host,
-                                name = name,
-                                value = value,
-                                path = path,
-                                secure = secure,
-                                expiry = expiry,
-                            )
-                        )
-                    }
-                    close()
-                }
-                close()
-                cookieList
-            }
-    }
-
-    fun List<Cookie>.toCookiesFileContent(): String =
-        this.fold(StringBuilder(COOKIE_HEADER)) { acc, cookie ->
-                acc.append(cookie.toNetscapeCookieString()).append("\n")
-            }
-            .toString()
-
-    fun getCookiesContentFromDatabase(): Result<String> =
-        getCookieListFromDatabase().mapCatching { it.toCookiesFileContent() }
 
     private fun YoutubeDLRequest.enableAria2c(): YoutubeDLRequest =
         this.addOption("--downloader", "libaria2c.so")
@@ -1175,9 +1145,9 @@ object DownloadUtil {
             var effectiveDownloadPath = ""
             var useMediaStoreStaging = false
             var mediaStoreSubDir = "Drop"
+            var lastFailure: Throwable? = null
 
             try {
-                var lastFailure: Throwable? = null
                 var attemptIndex = 0
                 var previousErr: Throwable? = null
 
@@ -1213,16 +1183,27 @@ object DownloadUtil {
                     effectiveDownloadPath = ""
                     useMediaStoreStaging = false
                     mediaStoreSubDir = "Drop"
+                    val downloadStartMs = System.currentTimeMillis()
+                    var cookieNoticeForAttempt: String? = null
 
-                    request.apply {
-                        addOption("--no-mtime")
-                        addOption("--socket-timeout", "25")
-                        addOption("-R", "5")
-                        addOption("--fragment-retries", "10")
-                        if (attemptProfile.noCacheDir) {
-                            addOption("--no-cache-dir")
-                        }
-                        applyCookiesAndUserAgent(cookies, userAgentString)
+                    val execResult =
+                        withScopedCookieFile(
+                            targetUrl = url,
+                            preferences = this,
+                        ) { tempCookieFile, cookieNotice ->
+                            cookieNoticeForAttempt = cookieNotice
+                            if (cookieNotice != null) {
+                                attemptLogger?.invoke("[cookies] $cookieNotice")
+                            }
+                            request.apply {
+                                addOption("--no-mtime")
+                                addOption("--socket-timeout", "25")
+                                addOption("-R", "5")
+                                addOption("--fragment-retries", "10")
+                                if (attemptProfile.noCacheDir) {
+                                    addOption("--no-cache-dir")
+                                }
+                                applyCookiesAndUserAgent(tempCookieFile, userAgentString)
                         if (restrictFilenames) {
                             addOption("--restrict-filenames")
                         }
@@ -1385,82 +1366,96 @@ object DownloadUtil {
 
                         addOption("-o", outputBuilder.append(output).toString())
 
-                        val cmdPreview = request.buildCommand().joinToString(" ")
+                        val cmdPreview = SecretRedactor.redact(request.buildCommand().joinToString(" "))
                         attemptLogger?.invoke(
                             "[download #${attemptIndex + 1}] client=${clientProfile ?: "default"} selector=${attemptProfile.overrideFormatSelector ?: formatIdString.ifBlank { "auto" }}"
                         )
                         attemptLogger?.invoke("[cmd] $cmdPreview")
-                        for (s in request.buildCommand()) Log.d(TAG, s)
-                    }
-
-                    val downloadStartMs = System.currentTimeMillis()
-                    val execResult =
-                        request.runCatching {
-                            val wrappedCallback: (Float, Long, String) -> Unit = {
-                                progress,
-                                etaInSeconds,
-                                line ->
-                                parseOutputFilePathFromYtdlpLine(line)?.let { parsedPath ->
-                                    if (!capturedOutputPaths.contains(parsedPath)) {
-                                        capturedOutputPaths.add(parsedPath)
-                                    }
-                                }
-                                attemptLogger?.invoke(line)
-                                progressCallback?.invoke(progress, etaInSeconds, line)
+                                for (s in request.buildCommand()) Log.d(TAG, SecretRedactor.redact(s))
                             }
-                            UpdateUtil.withYtDlpExecutionLock {
-                                YoutubeDL.getInstance()
-                                    .execute(
-                                        request = this,
-                                        processId = taskId,
-                                        callback = wrappedCallback,
-                                    )
+
+                            request.runCatching {
+                                val wrappedCallback: (Float, Long, String) -> Unit = {
+                                    progress,
+                                    etaInSeconds,
+                                    line ->
+                                    parseOutputFilePathFromYtdlpLine(line)?.let { parsedPath ->
+                                        if (!capturedOutputPaths.contains(parsedPath)) {
+                                            capturedOutputPaths.add(parsedPath)
+                                        }
+                                    }
+                                    attemptLogger?.invoke(line)
+                                    progressCallback?.invoke(progress, etaInSeconds, line)
+                                }
+                                UpdateUtil.withYtDlpExecutionLock {
+                                    YoutubeDL.getInstance()
+                                        .execute(
+                                            request = this,
+                                            processId = taskId,
+                                            callback = wrappedCallback,
+                                        )
+                                }
                             }
                         }
 
                     val th = execResult.exceptionOrNull()
                     if (th == null) {
-                        val responseOut = execResult.getOrNull()?.out.orEmpty()
+                        val responseOut = SecretRedactor.redact(execResult.getOrNull()?.out.orEmpty())
                         if (responseOut.isNotBlank()) {
                             attemptLogger?.invoke("[stdout] ${responseOut.takeLast(1200)}")
                         }
-                        return onFinishDownloading(
-                            preferences = this,
-                            videoInfo = videoInfo,
-                            downloadPath = effectiveDownloadPath,
-                            sdcardUri = sdcardUri,
-                            sdcardTempDirKey = safeTaskDirKey,
-                            useMediaStoreStaging = useMediaStoreStaging,
-                            mediaStoreSubDir = mediaStoreSubDir,
-                            downloadStartMs = downloadStartMs,
-                            capturedOutputPaths = capturedOutputPaths.toList(),
-                        ).also { finished ->
-                            finished.onFailure { outErr ->
-                                attemptLogger?.invoke("[output-error] ${outErr.message ?: outErr}")
+                        val finishedResult =
+                            onFinishDownloading(
+                                preferences = this,
+                                videoInfo = videoInfo,
+                                downloadPath = effectiveDownloadPath,
+                                sdcardUri = sdcardUri,
+                                sdcardTempDirKey = safeTaskDirKey,
+                                useMediaStoreStaging = useMediaStoreStaging,
+                                mediaStoreSubDir = mediaStoreSubDir,
+                                downloadStartMs = downloadStartMs,
+                                capturedOutputPaths = capturedOutputPaths.toList(),
+                            ).also { finished ->
+                                finished.onFailure { outErr ->
+                                    attemptLogger?.invoke(
+                                        "[output-error] ${SecretRedactor.redact((outErr.message ?: outErr).toString())}"
+                                    )
+                                }
                             }
+                        taskTempDir.deleteRecursively()
+                        if (useMediaStoreStaging && effectiveDownloadPath.isNotBlank()) {
+                            runCatching { File(effectiveDownloadPath).deleteRecursively() }
                         }
+                        return finishedResult
                     }
 
                     attemptLogger?.invoke(
-                        "[download #${attemptIndex + 1}] failed: ${th.message ?: th.javaClass.simpleName}"
+                        "[download #${attemptIndex + 1}] failed: ${SecretRedactor.redact(th.message ?: th.javaClass.simpleName)}"
                     )
+                    if (th is YoutubeDL.CanceledException) {
+                        lastFailure = th
+                        return Result.failure(th)
+                    }
                     if (
                         sponsorBlock &&
                             th.message?.contains("Unable to communicate with SponsorBlock API") ==
                                 true
                     ) {
                         th.printStackTrace()
-                        return onFinishDownloading(
-                            preferences = this,
-                            videoInfo = videoInfo,
-                            downloadPath = effectiveDownloadPath,
-                            sdcardUri = sdcardUri,
-                            sdcardTempDirKey = safeTaskDirKey,
-                            useMediaStoreStaging = useMediaStoreStaging,
-                            mediaStoreSubDir = mediaStoreSubDir,
-                            downloadStartMs = downloadStartMs,
-                            capturedOutputPaths = capturedOutputPaths.toList(),
-                        )
+                        val sbResult =
+                            onFinishDownloading(
+                                preferences = this,
+                                videoInfo = videoInfo,
+                                downloadPath = effectiveDownloadPath,
+                                sdcardUri = sdcardUri,
+                                sdcardTempDirKey = safeTaskDirKey,
+                                useMediaStoreStaging = useMediaStoreStaging,
+                                mediaStoreSubDir = mediaStoreSubDir,
+                                downloadStartMs = downloadStartMs,
+                                capturedOutputPaths = capturedOutputPaths.toList(),
+                            )
+                        taskTempDir.deleteRecursively()
+                        return sbResult
                     }
 
                     lastFailure = th
@@ -1469,7 +1464,21 @@ object DownloadUtil {
                         attemptIndex >= clientProfiles.lastIndex ||
                             !shouldRetryYoutubeError(url, th)
                     ) {
-                        return Result.failure(th)
+                        val lowerErr = (th.message ?: "").lowercase(Locale.ROOT)
+                        val isAuthErr =
+                            lowerErr.contains("401") ||
+                                lowerErr.contains("403") ||
+                                lowerErr.contains("sign in") ||
+                                lowerErr.contains("login") ||
+                                lowerErr.contains("cookie") ||
+                                lowerErr.contains("unauthorized")
+                        val enriched =
+                            if (cookieNoticeForAttempt != null && isAuthErr) {
+                                YoutubeDLException("$cookieNoticeForAttempt\n${SecretRedactor.redact(th.message.orEmpty())}")
+                            } else {
+                                th
+                            }
+                        return Result.failure(enriched)
                     }
 
                     Log.w(
@@ -1481,9 +1490,11 @@ object DownloadUtil {
                 }
                 return Result.failure(lastFailure ?: IllegalStateException("Download failed"))
             } finally {
-                taskTempDir.deleteRecursively()
-                if (useMediaStoreStaging && effectiveDownloadPath.isNotBlank()) {
-                    runCatching { File(effectiveDownloadPath).deleteRecursively() }
+                // Keep partial .part/.aria2 transfer files if canceled/paused; DownloaderV2.remove() cleans them up.
+                if (lastFailure != null && lastFailure !is YoutubeDL.CanceledException) {
+                    if (useMediaStoreStaging && effectiveDownloadPath.isNotBlank()) {
+                        runCatching { File(effectiveDownloadPath).deleteRecursively() }
+                    }
                 }
             }
         }
@@ -1578,33 +1589,38 @@ object DownloadUtil {
         runCatching { App.ensureEngineInitializedBlocking() }
             .onFailure { return Result.failure(it) }
 
-        val request =
-            with(preferences) {
-                YoutubeDLRequest(urlList).apply {
-                    commandDirectory.takeIf { it.isNotEmpty() }?.let { addOption("-P", it) }
-                    addOption("--newline")
-                    if (aria2c && File(context.applicationInfo.nativeLibraryDir, "libaria2c.so").exists()) {
-                        enableAria2c()
+        return withScopedCookieFile(
+            targetUrl = urlList.firstOrNull().orEmpty(),
+            preferences = preferences,
+        ) { tempCookieFile, _ ->
+            val request =
+                with(preferences) {
+                    YoutubeDLRequest(urlList).apply {
+                        commandDirectory.takeIf { it.isNotEmpty() }?.let { addOption("-P", it) }
+                        addOption("--newline")
+                        if (aria2c && File(context.applicationInfo.nativeLibraryDir, "libaria2c.so").exists()) {
+                            enableAria2c()
+                        }
+                        if (useDownloadArchive) {
+                            useDownloadArchive()
+                        }
+                        if (restrictFilenames) {
+                            addOption("--restrict-filenames")
+                        }
+                        addOption(
+                            "--config-locations",
+                            FileUtil.writeContentToFile(template.template, context.getConfigFile())
+                                .absolutePath,
+                        )
+                        applyCookiesAndUserAgent(tempCookieFile, userAgentString)
                     }
-                    if (useDownloadArchive) {
-                        useDownloadArchive()
-                    }
-                    if (restrictFilenames) {
-                        addOption("--restrict-filenames")
-                    }
-                    addOption(
-                        "--config-locations",
-                        FileUtil.writeContentToFile(template.template, context.getConfigFile())
-                            .absolutePath,
-                    )
-                    applyCookiesAndUserAgent(cookies, userAgentString)
                 }
-            }
 
-        return runCatching {
-            UpdateUtil.withYtDlpExecutionLock {
-                YoutubeDL.getInstance()
-                    .execute(request = request, processId = taskId, callback = progressCallback)
+            runCatching {
+                UpdateUtil.withYtDlpExecutionLock {
+                    YoutubeDL.getInstance()
+                        .execute(request = request, processId = taskId, callback = progressCallback)
+                }
             }
         }
     }
@@ -1620,63 +1636,69 @@ object DownloadUtil {
             val urlList = url.split(Regex("[\n ]")).filter { it.isNotBlank() }
 
             ToastUtil.makeToastSuspend(context.getString(R.string.start_execute))
-            val request =
-                YoutubeDLRequest(urlList).apply {
-                    commandDirectory.takeIf { it.isNotEmpty() }?.let { addOption("-P", it) }
-                    addOption("--newline")
-                    if (aria2c) {
-                        enableAria2c()
-                    }
-                    if (useDownloadArchive) {
-                        useDownloadArchive()
-                    }
-                    if (restrictFilenames) {
-                        addOption("--restrict-filenames")
-                    }
-                    addOption(
-                        "--config-locations",
-                        FileUtil.writeContentToFile(template.template, context.getConfigFile())
-                            .absolutePath,
-                    )
-                    applyCookiesAndUserAgent(cookies, userAgentString)
-                }
 
             onProcessStarted()
             withContext(Dispatchers.Main) { onTaskStarted(template, url) }
-            runCatching {
-                    App.ensureEngineInitialized()
-                    val response =
-                        UpdateUtil.withYtDlpExecutionLock {
-                            YoutubeDL.getInstance().execute(request = request, processId = taskId) {
-                                progress,
-                                _,
-                                text ->
-                                NotificationUtil.makeNotificationForCustomCommand(
-                                    notificationId = notificationId,
-                                    taskId = taskId,
-                                    progress = progress.toInt(),
-                                    templateName = template.name,
-                                    taskUrl = url,
-                                    text = text,
-                                )
-                                Downloader.updateTaskOutput(
-                                    template = template,
-                                    url = url,
-                                    line = text,
-                                    progress = progress,
-                                )
-                            }
+            withScopedCookieFile(
+                targetUrl = urlList.firstOrNull().orEmpty(),
+                preferences = this,
+            ) { tempCookieFile, _ ->
+                val request =
+                    YoutubeDLRequest(urlList).apply {
+                        commandDirectory.takeIf { it.isNotEmpty() }?.let { addOption("-P", it) }
+                        addOption("--newline")
+                        if (aria2c) {
+                            enableAria2c()
                         }
-                    onTaskEnded(template, url, response.out + "\n" + response.err)
-                }
-                .onFailure {
-                    it.printStackTrace()
-                    if (it is YoutubeDL.CanceledException) return@onFailure
-                    it.message.run {
-                        if (isNullOrEmpty()) onTaskEnded(template, url)
-                        else onTaskError(this, template, url)
+                        if (useDownloadArchive) {
+                            useDownloadArchive()
+                        }
+                        if (restrictFilenames) {
+                            addOption("--restrict-filenames")
+                        }
+                        addOption(
+                            "--config-locations",
+                            FileUtil.writeContentToFile(template.template, context.getConfigFile())
+                                .absolutePath,
+                        )
+                        applyCookiesAndUserAgent(tempCookieFile, userAgentString)
                     }
-                }
+
+                runCatching {
+                        App.ensureEngineInitialized()
+                        val response =
+                            UpdateUtil.withYtDlpExecutionLock {
+                                YoutubeDL.getInstance().execute(request = request, processId = taskId) {
+                                    progress,
+                                    _,
+                                    text ->
+                                    NotificationUtil.makeNotificationForCustomCommand(
+                                        notificationId = notificationId,
+                                        taskId = taskId,
+                                        progress = progress.toInt(),
+                                        templateName = template.name,
+                                        taskUrl = url,
+                                        text = text,
+                                    )
+                                    Downloader.updateTaskOutput(
+                                        template = template,
+                                        url = url,
+                                        line = text,
+                                        progress = progress,
+                                    )
+                                }
+                            }
+                        onTaskEnded(template, url, response.out + "\n" + response.err)
+                    }
+                    .onFailure {
+                        it.printStackTrace()
+                        if (it is YoutubeDL.CanceledException) return@onFailure
+                        it.message.run {
+                            if (isNullOrEmpty()) onTaskEnded(template, url)
+                            else onTaskError(this, template, url)
+                        }
+                    }
+            }
             onProcessEnded()
         }
     }

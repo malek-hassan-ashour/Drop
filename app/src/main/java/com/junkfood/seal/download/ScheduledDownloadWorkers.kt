@@ -418,15 +418,18 @@ class ScheduledExecutionWorker(
         val errInfo = classifyDownloadError(throwable)
         val friendlyTitle = applicationContext.getString(errInfo.titleRes)
         val summary =
-            listOf(friendlyTitle, errInfo.causeText)
-                .filter { it.isNotBlank() }
-                .joinToString(": ")
-        val diagnostics = errInfo.technicalDetails
+            com.junkfood.seal.util.SecretRedactor.redact(
+                listOf(friendlyTitle, errInfo.causeText)
+                    .filter { it.isNotBlank() }
+                    .joinToString(": ")
+            )
+        val diagnostics = com.junkfood.seal.util.SecretRedactor.redact(errInfo.technicalDetails)
 
         val offline = !isDeviceOnline()
         val canRetry =
             offline ||
-                (ScheduledProgressParser.isTransientFailure(throwable) &&
+                ((errInfo.category == DropErrorCategory.NETWORK ||
+                    ScheduledProgressParser.isTransientFailure(throwable)) &&
                     runAttemptCount < ScheduledDownloadWorkers.MAX_BACKGROUND_RETRIES)
 
         return if (canRetry) {
@@ -450,6 +453,7 @@ class ScheduledExecutionWorker(
                 textId = R.string.download_error_msg,
                 notificationId = notifId,
                 report = diagnostics,
+                contentTextOverride = friendlyTitle,
             )
             Result.failure()
         }

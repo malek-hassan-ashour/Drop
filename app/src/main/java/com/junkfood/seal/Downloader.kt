@@ -111,7 +111,7 @@ object Downloader {
         }
 
         fun onCopyLog(clipboardManager: ClipboardManager) {
-            clipboardManager.setText(AnnotatedString(output))
+            clipboardManager.setText(AnnotatedString(com.junkfood.seal.util.SecretRedactor.redact(output)))
         }
 
         fun onRestart() {
@@ -121,7 +121,7 @@ object Downloader {
         }
 
         fun onCopyError(clipboardManager: ClipboardManager) {
-            clipboardManager.setText(AnnotatedString(currentLine))
+            clipboardManager.setText(AnnotatedString(com.junkfood.seal.util.SecretRedactor.redact(currentLine)))
             ToastUtil.makeToast(R.string.error_copied)
         }
 
@@ -199,13 +199,14 @@ object Downloader {
             .run { mutableTaskList.put(this.toKey(), this) }
 
     fun updateTaskOutput(template: CommandTemplate, url: String, line: String, progress: Float) {
+        val sanitizedLine = com.junkfood.seal.util.SecretRedactor.redactLine(line)
         val key = makeKey(url, template.name)
         val oldValue = mutableTaskList[key] ?: return
         val newValue =
             oldValue.run {
                 copy(
-                    output = output + line + "\n",
-                    currentLine = line,
+                    output = output + sanitizedLine + "\n",
+                    currentLine = sanitizedLine,
                     state = CustomCommandTask.State.Running(progress),
                 )
             }
@@ -214,6 +215,7 @@ object Downloader {
 
     fun onTaskEnded(template: CommandTemplate, url: String, response: String? = null) {
         val key = makeKey(url, template.name)
+        val safeResponse = response?.let(com.junkfood.seal.util.SecretRedactor::redact)
         NotificationUtil.finishNotification(
             notificationId = key.toNotificationId(),
             title = key,
@@ -223,7 +225,7 @@ object Downloader {
             val oldValue = get(key) ?: return
             val newValue =
                 oldValue.copy(state = CustomCommandTask.State.Completed).run {
-                    response?.let { copy(output = response) } ?: this
+                    safeResponse?.let { copy(output = safeResponse) } ?: this
                 }
             this[key] = newValue
         }
@@ -239,18 +241,19 @@ object Downloader {
 
     fun onTaskError(errorReport: String, template: CommandTemplate, url: String) =
         mutableTaskList.run {
+            val safeReport = com.junkfood.seal.util.SecretRedactor.redact(errorReport)
             val key = makeKey(url, template.name)
             NotificationUtil.notifyError(
                 title = "",
                 notificationId = key.toNotificationId(),
-                report = errorReport,
+                report = safeReport,
             )
             val oldValue = mutableTaskList[key] ?: return
             mutableTaskList[key] =
                 oldValue.copy(
-                    state = CustomCommandTask.State.Error(errorReport),
-                    currentLine = errorReport,
-                    output = oldValue.output + "\n" + errorReport,
+                    state = CustomCommandTask.State.Error(safeReport),
+                    currentLine = safeReport,
+                    output = oldValue.output + "\n" + safeReport,
                 )
         }
 

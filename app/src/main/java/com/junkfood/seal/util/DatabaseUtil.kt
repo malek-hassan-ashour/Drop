@@ -43,6 +43,8 @@ object DatabaseUtil {
 
     fun getCookiesFlow() = dao.getCookieProfileFlow()
 
+    suspend fun getCookieProfileList() = dao.getCookieProfileList()
+
     fun getShortcuts() = dao.getOptionShortcuts()
 
     suspend fun deleteShortcut(shortcut: OptionShortcut) = dao.deleteShortcut(shortcut)
@@ -51,11 +53,22 @@ object DatabaseUtil {
 
     suspend fun getCookieById(id: Int) = dao.getCookieById(id)
 
-    suspend fun deleteCookieProfile(profile: CookieProfile) = dao.deleteCookieProfile(profile)
+    suspend fun deleteCookieProfile(profile: CookieProfile) {
+        CookieVault.deleteProfile(profile.id)
+        dao.deleteCookieProfile(profile)
+    }
 
-    suspend fun insertCookieProfile(profile: CookieProfile) = dao.insertCookieProfile(profile)
+    suspend fun insertCookieProfile(profile: CookieProfile): Long =
+        dao.insertCookieProfile(profile.copy(content = ""))
 
-    suspend fun updateCookieProfile(profile: CookieProfile) = dao.updateCookieProfile(profile)
+    suspend fun updateCookieProfile(profile: CookieProfile) =
+        dao.updateCookieProfile(profile.copy(content = ""))
+
+    suspend fun clearAllCookieProfiles() {
+        val ids = runCatching { dao.getCookieProfileList().map { it.id } }.getOrDefault(emptyList())
+        CookieVault.clearAll(ids)
+        dao.deleteAllCookieProfiles()
+    }
 
     suspend fun getTemplateList() = dao.getTemplateList()
 

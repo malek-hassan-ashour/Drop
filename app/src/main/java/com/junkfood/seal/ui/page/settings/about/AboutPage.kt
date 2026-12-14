@@ -470,10 +470,9 @@ fun AboutPage(
                                 color = colors.accentLimeDeep,
                             )
                             Text(
-                                text = "Copyright © 2026 Malek Hassan Ashour. Subject to GPL-3.0 terms.",
+                                text = "Copyright © 2026. All rights reserved.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.textSecondary,
-                                textAlign = TextAlign.Center,
                             )
                             Text(
                                 text = "Licensed under GNU General Public License v3.0 (GPL-3.0)",
