@@ -30,14 +30,14 @@ DROP Downloader focuses on reliable media downloading, local background scheduli
 
 ## Pull Requests
 
-1. Fork [Drop-Downloader-](https://github.com/malekhassan384-ship-it/Drop).
+1. Fork [Drop](https://github.com/malekhassan384-ship-it/Drop).
 2. Create a focused branch describing your fix or improvement.
 3. Keep changes scoped and preserve existing core download engine and release-signing behavior unless specifically intended.
 4. Run local tests and debug build verification before submitting:
 
 ```bash
-gradle :app:testDebugUnitTest --no-daemon
-gradle assembleDebug --no-daemon
+./gradlew :app:testDebugUnitTest --no-daemon
+./gradlew assembleDebug --no-daemon
 ```
 
 5. Complete the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md) clearly explaining what changed and how it was tested.

@@ -7,7 +7,7 @@ This guide explains how to install **DROP Downloader** (`com.malek.dropdownloade
 ## Option 1: Install the Release APK (Recommended)
 
 1. Open the [Official Website](https://drop-website-one.vercel.app/) or [GitHub Releases (Latest)](https://github.com/malekhassan384-ship-it/Drop/releases/latest).
-2. Download the signed release APK (`Drop-Downloader-<tag>-universal-release.apk`) and its matching checksum file (`Drop-Downloader-<tag>-universal-release.apk.sha256`) if present.
+2. Download the signed release APK (such as `DROP-vX.Y.Z.apk` or the published `.apk` asset) and any matching `.sha256` checksum file if provided.
 3. *(Recommended)* Verify the SHA-256 checksum before installing (see below).
 4. Tap the APK file on your Android device. If Android prompts you to allow **Install unknown apps** for your browser or file manager, grant permission for that app.
 5. Complete installation and launch **Drop**.
@@ -19,13 +19,13 @@ This guide explains how to install **DROP Downloader** (`com.malek.dropdownloade
 ### Linux / macOS
 
 ```bash
-sha256sum -c Drop-Downloader-v1.1.1-universal-release.apk.sha256
+sha256sum -c DROP-vX.Y.Z.apk.sha256
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-Get-FileHash .\Drop-Downloader-v1.1.1-universal-release.apk -Algorithm SHA256
+Get-FileHash .\DROP-vX.Y.Z.apk -Algorithm SHA256
 ```
 
 Compare the printed hash with the value inside the `.sha256` file or the release notes on GitHub.
@@ -60,19 +60,19 @@ DROP requests only the permissions needed for local downloads and playback:
 ```bash
 # Clone the official repository
 git clone https://github.com/malekhassan384-ship-it/Drop.git
-cd Drop-Downloader-
+cd Drop
 
 # Run local unit tests
-gradle :app:testDebugUnitTest --no-daemon
+./gradlew :app:testDebugUnitTest --no-daemon
 
 # Build a debug APK
-gradle assembleDebug --no-daemon
+./gradlew assembleDebug --no-daemon
 
 # Build a release APK
-gradle assembleRelease --no-daemon
+./gradlew assembleRelease --no-daemon
 ```
 
-By default, `gradle.properties` configures `ABI_FILTERS=arm64-v8a`. Override or clear `ABI_FILTERS` if targeting additional ABIs locally.
+Note: `gradle.properties` defines `ABI_FILTERS=arm64-v8a`, while `app/build.gradle.kts` currently packages all supported ABIs unless ABI splits or `abiFilters` are explicitly wired in the Android Gradle configuration.
 
 ---
 

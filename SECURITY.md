@@ -18,7 +18,7 @@ We will acknowledge receipt and investigate verified security reports promptly b
 
 ## Verification of Official Releases
 
-Official release APKs are built and signed via [`.github/workflows/release.yml`](.github/workflows/release.yml) and distributed exclusively through:
+Official release APKs are distributed exclusively through:
 
 - [Official GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases)
 - [Official DROP Website](https://drop-website-one.vercel.app/)

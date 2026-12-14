@@ -6,7 +6,6 @@
 
 **Fast, clean, and reliable video & audio downloader for Android**
 
-[![Version](https://img.shields.io/badge/Version-v1.1.1-BDF51B?style=flat&labelColor=151813)](CHANGELOG.md)
 [![GitHub Release](https://img.shields.io/github/v/release/malekhassan384-ship-it/Drop?color=151813&label=Latest%20Release&logo=github)](https://github.com/malekhassan384-ship-it/Drop/releases/latest)
 [![Android CI](https://github.com/malekhassan384-ship-it/Drop/actions/workflows/android.yml/badge.svg)](https://github.com/malekhassan384-ship-it/Drop/actions/workflows/android.yml)
 [![Platform](https://img.shields.io/badge/Android-7.0%20--%2016%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#compatibility)
@@ -40,7 +39,7 @@
 
 **DROP Downloader** (`com.malek.dropdownloader`) is a native Kotlin & Jetpack Compose Android application built around **yt-dlp**, **FFmpeg**, and **aria2c**, combined with an integrated **AndroidX Media3** audio and video player, local background **Scheduled Downloads**, and a verified in-app **GitHub Releases** updater.
 
-Designed with high-contrast typography and a clean Lemon-Lime visual identity (`#FFFFFF`, `#151813`, `#BDF51B`), DROP focuses on dependable media extraction, clear task states, and full offline playback without external servers or tracking.
+Designed with high-contrast typography and clean **Lemon** (`#FFFFFF`, `#151813`, `#BDF51B`) and **Black & Lime** (`#F4F5F1`, `#080808`, `#A6E900`) visual themes, DROP focuses on dependable media extraction, clear task states, and full offline playback without external servers or tracking.
 
 ---
 
@@ -59,11 +58,11 @@ Visit the official DROP Downloader website to discover the application, explore 
 | Channel | Link | Notes |
 | --- | --- | --- |
 | **Official Website** | [drop-website-one.vercel.app](https://drop-website-one.vercel.app/) | Official web portal & release entry point |
-| **Latest GitHub Release** | [Releases / Latest](https://github.com/malekhassan384-ship-it/Drop/releases/latest) | Signed release APK + `.sha256` checksum (once tagged) |
+| **Latest GitHub Release** | [Releases / Latest](https://github.com/malekhassan384-ship-it/Drop/releases/latest) | Signed release APK verified on device & published manually |
 | **All Releases & Pre-releases** | [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases) | Full release archive and release notes |
-| **Package ID / Version** | `com.malek.dropdownloader` | Current source version: **`v1.1.1`** (`versionCode: 200000160`) |
+| **Package ID** | `com.malek.dropdownloader` | Android package identifier |
 
-> **Release Asset Format:** Tagged releases built via [`.github/workflows/release.yml`](.github/workflows/release.yml) attach a signed `Drop-Downloader-<tag>-universal-release.apk` and its matching `.sha256` verification file. See [docs/RELEASES.md](docs/RELEASES.md) for verification details.
+> **Release Workflow & Asset Naming:** Production APKs are built via Manus, tested on a real Android device, and uploaded manually to [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases), where the [official website](https://drop-website-one.vercel.app/) automatically detects the latest release. Release assets follow clean naming such as `DROP-vX.Y.Z.apk` (with legacy `Drop-Downloader-<tag>-universal-release.apk` assets also supported by the in-app updater). See [docs/RELEASES.md](docs/RELEASES.md) for details.
 
 ---
 
@@ -115,8 +114,8 @@ For architecture details, troubleshooting tips, and initialization behavior, rea
 
 ## Installation
 
-1. Download the signed release APK (`Drop-Downloader-<tag>-universal-release.apk`) from [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases/latest) or via [drop-website-one.vercel.app](https://drop-website-one.vercel.app/).
-2. *(Recommended)* Verify the downloaded file against the published `.sha256` checksum (instructions in [docs/INSTALLATION.md](docs/INSTALLATION.md)).
+1. Download the latest signed release APK (`DROP-vX.Y.Z.apk` or published release `.apk`) from [GitHub Releases](https://github.com/malekhassan384-ship-it/Drop/releases/latest) or via [drop-website-one.vercel.app](https://drop-website-one.vercel.app/).
+2. *(Recommended)* Verify any published `.sha256` checksum (instructions in [docs/INSTALLATION.md](docs/INSTALLATION.md)).
 3. Open the APK on your Android device and allow **Install unknown apps** if prompted.
 4. Grant notification and storage permissions when requested so background downloads and media library saving work reliably.
 
@@ -148,16 +147,16 @@ Full step-by-step instructions and build-from-source setup are in [docs/INSTALLA
 
 ```bash
 # Run local unit tests
-gradle :app:testDebugUnitTest --no-daemon
+./gradlew :app:testDebugUnitTest --no-daemon
 
 # Build debug APK
-gradle assembleDebug --no-daemon
+./gradlew assembleDebug --no-daemon
 
 # Build release APK
-gradle assembleRelease --no-daemon
+./gradlew assembleRelease --no-daemon
 ```
 
-> **Release CI Signing:** Automated release builds in [`.github/workflows/release.yml`](.github/workflows/release.yml) sign APKs via `apksigner` using GitHub Actions Secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) and publish `.sha256` checksum files alongside the APK.
+> **CI vs. Production Releases:** GitHub Actions workflows (`.github/workflows/android.yml` and `.github/workflows/android_ci.yml`) run quality checks, unit tests, and build verification only. Production release APKs are built via Manus, verified on device, and uploaded manually to GitHub Releases.
 
 ---
 

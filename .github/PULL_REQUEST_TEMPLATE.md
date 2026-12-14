@@ -15,8 +15,8 @@
 
 ## Verification
 
-- [ ] `gradle :app:testDebugUnitTest --no-daemon` passes locally
-- [ ] `gradle assembleDebug --no-daemon` builds cleanly
+- [ ] `./gradlew :app:testDebugUnitTest --no-daemon` passes locally
+- [ ] `./gradlew assembleDebug --no-daemon` builds cleanly
 - [ ] UI changes checked for contrast, layout, and accessibility (when applicable)
 - [ ] No unintended changes to `yt-dlp` / `FFmpeg` core pipeline, signing config, or package ID
 
