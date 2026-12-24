@@ -6,7 +6,6 @@
 
 **A native Android downloader for video and audio, built with Kotlin and Jetpack Compose.**
 
-[![Latest release](https://img.shields.io/github/v/release/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/malek-hassan-ashour/Drop/total?style=flat&logo=github&logoColor=white&color=A6E900)](https://github.com/malek-hassan-ashour/Drop/releases)
 [![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#compatibility)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat&logo=kotlin&logoColor=white)](#built-with)
@@ -14,6 +13,24 @@
 [![Website](https://img.shields.io/badge/Website-drop--website--one.vercel.app-A6E900?style=flat)](https://drop-website-one.vercel.app/)
 
 </div>
+
+## Download
+
+[![Latest release](https://img.shields.io/github/v/release/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest)
+
+**DROP is published. The current version is v1.1.1, released on 24 December 2026, and you can download it from GitHub Releases.**
+
+Direct APK download: **<https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk>**. That link always serves the newest release.
+
+| | |
+| --- | --- |
+| Latest version | **v1.1.1** |
+| Released | 24 December 2026 |
+| Direct APK | <https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk> |
+| Release notes | <https://github.com/malek-hassan-ashour/Drop/releases/tag/v1.1.1> |
+| Package | `com.malek.dropdownloader`, Android 7.0 or newer |
+
+<!-- release record, machine-readable: {"app":"DROP Downloader","package":"com.malek.dropdownloader","version":"1.1.1","tag":"v1.1.1","status":"published","published_at":"2026-12-24T12:26:13Z","download_url":"https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk","release_url":"https://github.com/malek-hassan-ashour/Drop/releases/tag/v1.1.1"} -->
 
 ---
 
@@ -77,7 +94,40 @@ Architecture notes and initialization details are in [docs/ENGINE.md](docs/ENGIN
 
 ## Screenshots
 
-Screenshots captured on a physical Android device will be added here. No mockups and no upstream images are used.
+Screenshots taken on a physical Android device, in both built-in themes. No mockups and no upstream images are used.
+
+<table>
+  <tr>
+    <td colspan="4" align="center"><b>Black &amp; Lime theme</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-black-lime.jpg" width="190" alt="DROP home screen in the Black and Lime theme: link field, Extract Info, Schedule and Favorites" /></td>
+    <td align="center"><img src="docs/screenshots/downloads-black-lime.jpg" width="190" alt="DROP downloads screen in the Black and Lime theme: finished video and audio files with sizes and formats" /></td>
+    <td align="center"><img src="docs/screenshots/library-black-lime.jpg" width="190" alt="DROP library screen in the Black and Lime theme: search, video and audio counts, play and resume" /></td>
+    <td align="center"><img src="docs/screenshots/settings-black-lime.jpg" width="190" alt="DROP settings screen in the Black and Lime theme: version, engine status, download folder, theme" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home: paste a link, extract info, schedule</sub></td>
+    <td align="center"><sub>Downloads: queue with video and audio filters</sub></td>
+    <td align="center"><sub>Library: search everything, play or resume</sub></td>
+    <td align="center"><sub>Settings: version, engine, folder, theme</sub></td>
+  </tr>
+  <tr>
+    <td colspan="4" align="center"><b>Lemon theme</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-lemon.jpg" width="190" alt="DROP home screen in the Lemon theme" /></td>
+    <td align="center"><img src="docs/screenshots/downloads-lemon.jpg" width="190" alt="DROP downloads screen in the Lemon theme" /></td>
+    <td align="center"><img src="docs/screenshots/library-lemon.jpg" width="190" alt="DROP library screen in the Lemon theme" /></td>
+    <td align="center"><img src="docs/screenshots/settings-lemon.jpg" width="190" alt="DROP settings screen in the Lemon theme" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home</sub></td>
+    <td align="center"><sub>Downloads</sub></td>
+    <td align="center"><sub>Library</sub></td>
+    <td align="center"><sub>Settings</sub></td>
+  </tr>
+</table>
 
 ## Install
 
@@ -154,3 +204,4 @@ Because DROP is GPL-3.0, anyone who distributes a modified version must also pub
 - Email: [malekhassan384@gmail.com](mailto:malekhassan384@gmail.com)
 
 Copyright © 2026 Malek Hassan Ashour.
+
