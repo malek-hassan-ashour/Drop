@@ -210,7 +210,7 @@ Because DROP is GPL-3.0, anyone who distributes a modified version must also pub
 
 ## Links
 
-- Website: [drop-website-one.vercel.app](https://drop-website-one.vercel.app/)
+- Website: [drop-website-one.vercel.app](https://drop-website-one.vercel.app)
 - Issues: [github.com/malek-hassan-ashour/Drop/issues](https://github.com/malek-hassan-ashour/Drop/issues)
 - Telegram: [t.me/Sphin_88](https://t.me/Sphin_88)
 - Email: [malekhassan384@gmail.com](mailto:malekhassan384@gmail.com)
