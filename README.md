@@ -98,32 +98,40 @@ Screenshots taken on a physical Android device, in both built-in themes. No mock
 
 <table>
   <tr>
-    <td colspan="4" align="center"><b>Black &amp; Lime theme</b></td>
+    <td colspan="2" align="center"><b>Black &amp; Lime theme</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-black-lime.jpg" width="190" alt="DROP home screen in the Black and Lime theme: link field, Extract Info, Schedule and Favorites" /></td>
-    <td align="center"><img src="docs/screenshots/downloads-black-lime.jpg" width="190" alt="DROP downloads screen in the Black and Lime theme: finished video and audio files with sizes and formats" /></td>
-    <td align="center"><img src="docs/screenshots/library-black-lime.jpg" width="190" alt="DROP library screen in the Black and Lime theme: search, video and audio counts, play and resume" /></td>
-    <td align="center"><img src="docs/screenshots/settings-black-lime.jpg" width="190" alt="DROP settings screen in the Black and Lime theme: version, engine status, download folder, theme" /></td>
+    <td align="center"><img src="docs/screenshots/home-black-lime.jpg" width="260" alt="DROP home screen in the Black and Lime theme: link field, Extract Info, Schedule and Favorites" /></td>
+    <td align="center"><img src="docs/screenshots/downloads-black-lime.jpg" width="260" alt="DROP downloads screen in the Black and Lime theme: finished video and audio files with sizes and formats" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Home: paste a link, extract info, schedule</sub></td>
     <td align="center"><sub>Downloads: queue with video and audio filters</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/library-black-lime.jpg" width="260" alt="DROP library screen in the Black and Lime theme: search, video and audio counts, play and resume" /></td>
+    <td align="center"><img src="docs/screenshots/settings-black-lime.jpg" width="260" alt="DROP settings screen in the Black and Lime theme: version, engine status, download folder, theme" /></td>
+  </tr>
+  <tr>
     <td align="center"><sub>Library: search everything, play or resume</sub></td>
     <td align="center"><sub>Settings: version, engine, folder, theme</sub></td>
   </tr>
   <tr>
-    <td colspan="4" align="center"><b>Lemon theme</b></td>
+    <td colspan="2" align="center"><b>Lemon theme</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home-lemon.jpg" width="190" alt="DROP home screen in the Lemon theme" /></td>
-    <td align="center"><img src="docs/screenshots/downloads-lemon.jpg" width="190" alt="DROP downloads screen in the Lemon theme" /></td>
-    <td align="center"><img src="docs/screenshots/library-lemon.jpg" width="190" alt="DROP library screen in the Lemon theme" /></td>
-    <td align="center"><img src="docs/screenshots/settings-lemon.jpg" width="190" alt="DROP settings screen in the Lemon theme" /></td>
+    <td align="center"><img src="docs/screenshots/home-lemon.jpg" width="260" alt="DROP home screen in the Lemon theme" /></td>
+    <td align="center"><img src="docs/screenshots/downloads-lemon.jpg" width="260" alt="DROP downloads screen in the Lemon theme" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Home</sub></td>
     <td align="center"><sub>Downloads</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/library-lemon.jpg" width="260" alt="DROP library screen in the Lemon theme" /></td>
+    <td align="center"><img src="docs/screenshots/settings-lemon.jpg" width="260" alt="DROP settings screen in the Lemon theme" /></td>
+  </tr>
+  <tr>
     <td align="center"><sub>Library</sub></td>
     <td align="center"><sub>Settings</sub></td>
   </tr>
