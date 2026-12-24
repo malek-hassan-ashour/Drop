@@ -6,6 +6,8 @@
 
 **A native Android downloader for video and audio, built with Kotlin and Jetpack Compose.**
 
+[![Latest release](https://img.shields.io/github/v/release/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/malek-hassan-ashour/Drop/total?style=flat&logo=github&logoColor=white&color=A6E900)](https://github.com/malek-hassan-ashour/Drop/releases)
 [![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#compatibility)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat&logo=kotlin&logoColor=white)](#built-with)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-151813?style=flat)](LICENSE)
@@ -79,9 +81,13 @@ Screenshots captured on a physical Android device will be added here. No mockups
 
 ## Install
 
-No release has been published yet. There is no APK in this repository and no GitHub release. When a signed build is published, it will appear on the Releases page.
+[![Download DROP](https://img.shields.io/badge/Download-APK-A6E900?style=for-the-badge&logo=android&logoColor=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk)
 
-To run DROP today, build it from source.
+The button serves the newest APK directly: `https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk`. It keeps working for every future release.
+
+Every release is compiled by GitHub Actions from the tagged source and signed with the DROP release key. Each release also carries a versioned asset (`DROP-vX.Y.Z.apk`) and a `.sha256` checksum, so you can verify the file before installing it. See [Release and verification notes](docs/RELEASES.md).
+
+Requirements: Android 7.0 or newer. Android will ask you to allow installing from unknown sources the first time.
 
 ## Build from source
 
@@ -95,7 +101,7 @@ Requirements: JDK 21, Android SDK with compileSdk 36, and the Gradle wrapper inc
 ./gradlew assembleDebug --no-daemon
 ```
 
-Both build types currently sign with the Android debug keystore, so the APK these commands produce is for local testing and not for distribution.
+Release builds are signed with the DROP release key when the key is available through the environment or a local `keystore.properties`. Without either they fall back to the debug keystore, so an APK built that way is for local testing only. See [Release and verification notes](docs/RELEASES.md).
 
 ## Compatibility
 
