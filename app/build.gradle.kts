@@ -16,6 +16,28 @@ plugins {
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
 
+// Release signing material comes from the environment in CI (KEYSTORE_FILE,
+// KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) or from keystore.properties for a local
+// build. Both are git-ignored, so no key material ever lives in the repository.
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            FileInputStream(keystorePropertiesFile).use { load(it) }
+        }
+    }
+
+val releaseKeystorePath: String? =
+    System.getenv("KEYSTORE_FILE") ?: keystoreProperties.getProperty("storeFile")
+val releaseStorePassword: String? =
+    System.getenv("KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("storePassword")
+val releaseKeyAlias: String? =
+    System.getenv("KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias")
+val releaseKeyPassword: String? =
+    System.getenv("KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword")
+val hasReleaseSigning: Boolean =
+    listOf(releaseKeystorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+        .all { !it.isNullOrBlank() }
+
 val splitApks = !project.hasProperty("noSplits")
 
 val abiFilterList = (properties["ABI_FILTERS"] as String).split(';')
@@ -34,6 +56,14 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -62,7 +92,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("debugConfig")
+            signingConfig =
+                signingConfigs.getByName(if (hasReleaseSigning) "release" else "debugConfig")
         }
         debug {
             signingConfig = signingConfigs.getByName("debugConfig")
