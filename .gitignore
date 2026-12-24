@@ -20,6 +20,7 @@ local.properties
 *.keystore
 
 # Local IDE user/machine-specific metadata
+.idea/
 /.idea/caches/
 /.idea/libraries/
 /.idea/dataSources/
