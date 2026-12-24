@@ -96,6 +96,8 @@ Architecture notes and initialization details are in [docs/ENGINE.md](docs/ENGIN
 
 Screenshots taken on a physical Android device, in both built-in themes. No mockups and no upstream images are used.
 
+<div align="center">
+
 <table>
   <tr>
     <td colspan="2" align="center"><b>Black &amp; Lime theme</b></td>
@@ -136,6 +138,8 @@ Screenshots taken on a physical Android device, in both built-in themes. No mock
     <td align="center"><sub>Settings</sub></td>
   </tr>
 </table>
+
+</div>
 
 ## Install
 
