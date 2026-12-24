@@ -1,67 +1,90 @@
-# Release & Verification Guide
+# Release and Verification Guide
 
-This document describes how official **DROP Downloader** releases are structured, signed, verified, and connected to the official website and in-app updater.
+How official **DROP Downloader** releases are built, signed, published and verified, and how the app and the official website find them.
 
 ---
 
 ## Official Release Channels
 
 - **Official Website:** [https://drop-website-one.vercel.app/](https://drop-website-one.vercel.app/)
-- **Latest Release Page:** [https://github.com/malekhassan384-ship-it/Drop/releases/latest](https://github.com/malekhassan384-ship-it/Drop/releases/latest)
-- **All Releases Archive:** [https://github.com/malekhassan384-ship-it/Drop/releases](https://github.com/malekhassan384-ship-it/Drop/releases)
-- **GitHub Releases API (used by DROP in-app updater):**
-  - `https://api.github.com/repos/malekhassan384-ship-it/Drop/releases/latest`
-  - `https://api.github.com/repos/malekhassan384-ship-it/Drop/releases`
+- **Latest Release Page:** [https://github.com/malek-hassan-ashour/Drop/releases/latest](https://github.com/malek-hassan-ashour/Drop/releases/latest)
+- **All Releases:** [https://github.com/malek-hassan-ashour/Drop/releases](https://github.com/malek-hassan-ashour/Drop/releases)
+- **Stable download link:** `https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk`
+- **GitHub Releases API (used by the in-app updater):**
+  - `https://api.github.com/repos/malek-hassan-ashour/Drop/releases/latest`
+  - `https://api.github.com/repos/malek-hassan-ashour/Drop/releases`
 
----
-
-## Versioning & Tag Convention
+## Versioning
 
 - **Application ID:** `com.malek.dropdownloader`
-- **Current Source Version:** `v1.1.1` (`versionCode: 200000160`, defined in `app/build.gradle.kts` and `buildSrc/src/main/kotlin/Version.kt`)
-- **Git Tag Format:** `v<major>.<minor>.<patch>` (for example, `v1.1.1`), optionally with a pre-release suffix such as `v1.2.0-rc.1`.
-- **Release Asset Naming:**
-  - `DROP-vX.Y.Z.apk` (recommended clean format for future releases; e.g., `DROP-v1.2.0.apk`)
-  - `DROP-vX.Y.Z.apk.sha256` *(optional checksum file)*
-  - Legacy `Drop-Downloader-<tag>-universal-release.apk` assets also remain compatible with the in-app updater (`UpdateUtil.selectCompatibleApkAsset`).
+- **Single source of truth:** `currentVersion` in [`buildSrc/src/main/kotlin/Version.kt`](../buildSrc/src/main/kotlin/Version.kt). It supplies `versionName` (`vX.Y.Z`) and `versionCode`.
+- `app/build.gradle.kts` repeats the code in `defaultConfig` and fails the build when the two disagree, so the number cannot drift.
+- **Git tag format:** `vX.Y.Z`, matching `versionName` exactly. The release workflow refuses to publish when the tag and the version inside the APK differ.
 
----
+## Signing
 
-## Official Release Process
+Every release is signed with the DROP release key.
 
-Production releases of **DROP Downloader** follow a manual, verified distribution pipeline:
+| Field | Value |
+| --- | --- |
+| Keystore | `drop-release.keystore` (PKCS12), never committed |
+| Alias | `drop` |
+| Certificate SHA-256 | `35:F8:AC:C4:8F:40:51:13:A0:56:E7:69:9D:99:DB:20:24:78:54:60:12:52:B7:3E:C0:02:25:40:17:FE:0F:BF` |
 
-1. **Update and commit source code** to the official GitHub repository (`malekhassan384-ship-it/Drop`).
-2. **Use Manus to build the APK** from the verified repository state.
-3. **Verify the APK signature** uses the established, consistent Manus signing configuration (`debugConfig` in `app/build.gradle.kts`, preserving upgrade compatibility over published `v1.1.1`).
-4. **Install and test the APK on a real Android device** across download, scheduling, playback, and UI flows.
-5. **Verify installation and update compatibility** cleanly over existing installations.
-6. **Create a GitHub Release manually** in `malekhassan384-ship-it/Drop`.
-7. **Upload the APK manually** as a release asset (for example, `DROP-vX.Y.Z.apk`).
-8. **Publish the release** with accurate release notes.
-9. **Allow the official website** (`https://drop-website-one.vercel.app/`) **to retrieve and display the latest published release automatically.**
+The key is held in three repository secrets:
 
----
+- `DROP_KEYSTORE_BASE64`: the keystore file, base64 encoded
+- `DROP_KEYSTORE_PASSWORD`: the keystore password
+- `DROP_KEY_PASSWORD`: the key password
 
-## Role of GitHub Actions vs. Official Releases
+`app/build.gradle.kts` reads the signing material from `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` in the environment, which is how CI supplies it. For a local build, create `keystore.properties` in the repository root instead:
 
-- **GitHub Actions does not build APK files** for release distribution.
-- **GitHub Actions does not sign APK files.**
-- **GitHub Actions does not publish GitHub Releases.**
-- **The developer manually uploads the final tested APK** built via Manus.
-- **The official website uses the published GitHub Release as its update source.**
+```properties
+storeFile=/absolute/path/to/drop-release.keystore
+storePassword=...
+keyAlias=drop
+keyPassword=...
+```
 
-GitHub Actions workflows ([`.github/workflows/android.yml`](../.github/workflows/android.yml) and [`.github/workflows/android_ci.yml`](../.github/workflows/android_ci.yml)) are limited strictly to repository validation, Gradle configuration checks, and unit tests.
+`keystore.properties`, `*.keystore` and `*.jks` are all git-ignored. Without either source the release build falls back to the debug keystore, which is only suitable for local testing, and the release workflow stops before publishing because the certificate does not match the expected fingerprint.
 
----
+> **Note:** builds published before this pipeline existed were signed with a debug key. Android refuses to install an APK over an app with a different signature, so uninstall an older build before installing a release signed with the key above.
 
-## Pre-Release Verification Checklist
+## How a release is produced
 
-Before publishing a new GitHub Release:
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) does the whole job.
 
-1. Confirm `versionCode` and `versionName` match across `buildSrc/src/main/kotlin/Version.kt` and `app/build.gradle.kts`.
-2. Update [CHANGELOG.md](../CHANGELOG.md) with user-facing changes, fixes, and compatibility notes.
-3. Verify repository checks pass (`./gradlew help --no-daemon` and `./gradlew :app:testDebugUnitTest --no-daemon`).
-4. Build the production APK via Manus, verify signing compatibility, and test on a real Android device.
-5. Upload the verified `.apk` manually to GitHub Releases with clean release notes.
-6. Confirm that `https://drop-website-one.vercel.app/` and the in-app **Check for updates** flow detect the published release cleanly.
+1. Set the new version in `buildSrc/src/main/kotlin/Version.kt` and the matching `versionCode` in `app/build.gradle.kts`, then update `CHANGELOG.md`.
+2. Commit and push to `main`.
+3. Create and push the tag: `git tag vX.Y.Z` then `git push origin vX.Y.Z`.
+4. The workflow decodes the keystore, builds `:app:assembleRelease`, checks the signature against the expected certificate, and checks that the tag matches the version inside the APK.
+5. It publishes the release with `gh release create` and attaches:
+   - `DROP-vX.Y.Z.apk`: the APK for this version
+   - `DROP-vX.Y.Z.apk.sha256`: checksums for both APKs
+   - `DROP.apk`: the same APK under a fixed name, so `releases/latest/download/DROP.apk` never breaks
+6. Release notes come from the matching section of `CHANGELOG.md`, with install and signing notes added automatically.
+
+Running the workflow by hand (`workflow_dispatch`) builds and checks the APK but publishes nothing; the APK is kept as a workflow artifact.
+
+The other two workflows, [`android.yml`](../.github/workflows/android.yml) and [`android_ci.yml`](../.github/workflows/android_ci.yml), validate the repository and run the unit tests on every push and pull request. They never publish anything.
+
+## Verifying a download
+
+```bash
+# checksum
+sha256sum -c DROP-vX.Y.Z.apk.sha256
+
+# signature, needs Android build-tools on the PATH
+apksigner verify --print-certs DROP-vX.Y.Z.apk
+```
+
+`apksigner` must print the certificate SHA-256 from the signing table above. If it prints anything else, delete the file and download it again.
+
+## Release checklist
+
+- [ ] Version in `Version.kt` and `versionCode` in `app/build.gradle.kts` agree
+- [ ] `CHANGELOG.md` has a section for the version
+- [ ] Unit tests pass on `main`
+- [ ] The tagged build published and its assets are attached
+- [ ] `releases/latest/download/DROP.apk` resolves
+- [ ] The website shows the new release
