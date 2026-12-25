@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://malek-hassan-ashour.github.io/Drop/sitemap.xml
