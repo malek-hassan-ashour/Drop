@@ -6,7 +6,10 @@
 
 **A native Android downloader for video and audio, built with Kotlin and Jetpack Compose.**
 
+[![Latest release](https://img.shields.io/github/v/release/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/malek-hassan-ashour/Drop/total?style=flat&logo=github&logoColor=white&color=A6E900)](https://github.com/malek-hassan-ashour/Drop/releases)
+[![Stars](https://img.shields.io/github/stars/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=A6E900)](https://github.com/malek-hassan-ashour/Drop/stargazers)
+[![Forks](https://img.shields.io/github/forks/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=3A7304)](https://github.com/malek-hassan-ashour/Drop/forks)
 [![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-3A7304?style=flat&logo=android&logoColor=white)](#compatibility)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat&logo=kotlin&logoColor=white)](#built-with)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-151813?style=flat)](LICENSE)
@@ -207,6 +210,10 @@ DROP is free software under the **GNU General Public License v3.0**. See [LICENS
 DROP is a modified version of **Seal** ([JunkFood02/Seal](https://github.com/JunkFood02/Seal)), also GPL-3.0. The changes made in this fork are listed at the top of this file. Upstream and third-party attribution is recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Because DROP is GPL-3.0, anyone who distributes a modified version must also publish it under GPL-3.0 and keep these notices.
+
+## Star it, fork it, share it
+
+If DROP is useful to you, a star helps other people find it. Fork it if you want to change something: everything you need to build is above, and pull requests are welcome. And if you know someone who needs a downloader, send them the [latest release](https://github.com/malek-hassan-ashour/Drop/releases/latest). That is how a small open-source project gets found.
 
 ## Links
 
