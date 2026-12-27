@@ -1,0 +1,370 @@
+DROP Downloader Complete Professional Repository Audit, Repair,
+Optimization & Quality Assurance Google AI Studio Master Prompt
+
+PROJECT CONTEXT
+
+You are working on the existing DROP Downloader Android project and its
+GitHub repository.
+
+Official GitHub repository:
+https://github.com/malekhassan384-ship-it/Drop
+
+Official website: https://drop-website-one.vercel.app/
+
+Developer / copyright attribution: Malek Hassan Ashour
+
+IMPORTANT BUILD AND RELEASE WORKFLOW
+
+The actual release workflow is:
+
+1.  Update and maintain the project source code in the GitHub
+    repository.
+2.  Manus builds the Android APK in the cloud.
+3.  The developer tests the generated APK on a real Android device.
+4.  The developer manually uploads the tested APK to GitHub Releases.
+5.  The official website automatically detects and displays the latest
+    GitHub Release.
+
+GitHub Actions must be used for repository quality checks, validation,
+and tests only. Do not redesign the production APK build process around
+GitHub Actions. Do not make the website depend on GitHub Actions. Do not
+replace the existing Manus-based production build workflow.
+
+PRIMARY OBJECTIVE
+
+Perform a complete, careful, evidence-based audit of the existing DROP
+Downloader repository. Identify and fix genuine issues, improve
+repository quality, verify legal and branding consistency, inspect APK
+size factors where the necessary artifacts are available, and validate
+all changes.
+
+This is an existing project. Do not recreate it from scratch.
+
+PHASE 1 — INSPECT BEFORE MODIFYING
+
+Before changing any file:
+
+-   Inspect the complete repository structure.
+-   Read the existing README, Gradle files, settings, version
+    configuration, workflow files, license, third-party notices, release
+    documentation, and relevant source code.
+-   Identify the current branch and recent commit history.
+-   Identify the actual Android application module and its build
+    configuration.
+-   Identify the current application ID, namespace, versionCode,
+    versionName, SDK levels, ABI configuration, and signing
+    configuration.
+-   Inspect existing GitHub Actions workflows and determine exactly what
+    each workflow does.
+-   Inspect the existing release and website update mechanism.
+-   Identify any existing tests and their current status.
+-   Do not assume that a file, dependency, workflow, or feature is
+    unnecessary without tracing its use.
+
+Create an internal audit checklist before implementation. Separate
+confirmed defects from suggestions and unverified assumptions.
+
+PHASE 2 — README AND REPOSITORY PRESENTATION
+
+Review the README and repository presentation.
+
+Specific requested change: - Remove the visible README badge or label
+that displays the application version as “Version v1.1.1”, if it is
+present. - This request applies to the README presentation only.
+
+Do NOT: - Change the Android versionName or versionCode because of this
+README request. - Delete or rewrite the v1.1.1 GitHub Release. - Delete
+historical tags, release assets, or changelog entries. - Remove the
+Latest Release badge if it is useful and accurate. - Remove valid build,
+license, platform, or other useful badges merely for visual cleanup.
+
+Verify that: - The repository name and links point to the current DROP
+repository. - The official website link is correct. - Documentation
+links resolve to files that actually exist. - Installation and release
+instructions describe the real workflow. - No link unintentionally
+redirects users to the old Seal repository when it should point to
+DROP. - Arabic and English descriptions, if both exist, communicate
+consistent information.
+
+PHASE 3 — GITHUB ACTIONS: QUALITY CHECKS ONLY
+
+Audit the GitHub Actions workflows.
+
+The workflows should support appropriate repository checks, such as: -
+Checking out the repository. - Setting up a compatible Java
+environment. - Setting up Android SDK components correctly. - Validating
+Gradle configuration. - Running available unit tests. - Running
+appropriate static or formatting checks only if the project already
+supports them or they can be added safely. - Reporting failures
+clearly. - Uploading diagnostic test reports or useful CI artifacts when
+appropriate.
+
+Important: - Do not turn GitHub Actions into the production APK release
+builder. - Do not require GitHub Actions to upload the production APK to
+GitHub Releases. - Do not modify the Manus build workflow. - Do not add
+secrets or paid services. - Do not claim a workflow is fixed until its
+configuration is validated and, where possible, a successful run is
+observed.
+
+Investigate any existing failure such as Android SDK setup failure.
+Determine the actual cause from workflow logs and configuration. Do not
+assume later Gradle or test steps failed if they were skipped because an
+earlier setup step failed.
+
+PHASE 4 — BRANDING AND LEGACY REFERENCES
+
+Search the repository for old project identity references, including: -
+Seal - JunkFood02 - com.junkfood.seal - Old application labels - Old
+repository URLs - Old website URLs - Old package or namespace
+references - Old screenshots, badges, descriptions, or release links
+
+Classify every occurrence before changing it.
+
+Remove or update obsolete user-facing branding where it is clearly
+incorrect.
+
+However: - Preserve required copyright notices and third-party
+attributions. - Preserve references required by the GPL-3.0 license. -
+Do not rename Java/Kotlin packages or namespaces automatically. - Do not
+change applicationId or namespace without a demonstrated technical
+requirement and a migration/compatibility plan. - Do not break Room
+database migrations, imports, deep links, Android components, or
+existing user data. - Do not remove references to upstream components
+when they are legally or technically required.
+
+Provide a list of remaining legacy references and explain why each one
+must remain.
+
+PHASE 5 — LICENSE AND INTELLECTUAL PROPERTY
+
+Review the project’s licensing and ownership presentation.
+
+The project uses GPL-3.0 and includes third-party components. Verify the
+actual LICENSE file and third-party notices before making legal or
+attribution changes.
+
+Requirements: - Preserve the GPL-3.0 license and its required terms. -
+Preserve upstream copyright notices. - Preserve third-party licenses and
+notices. - Do not claim that third-party or upstream code was
+independently authored by the DROP developer. - Clearly identify DROP’s
+own branding, application presentation, and original contributions
+without misrepresenting the origin of inherited code. - Ensure
+THIRD_PARTY_NOTICES is accurate and not misleading. - Ensure README and
+About/legal documentation do not contradict the actual license.
+
+Do not invent legal permissions or remove required notices.
+
+PHASE 6 — APK SIZE INVESTIGATION
+
+The published APK has previously been reported to be approximately 146
+MB. Treat this as an investigation target, not a confirmed current
+measurement.
+
+Do not guess the cause.
+
+If the APK or build outputs are available, inspect them directly.
+Determine: - APK file size. - Whether it is a universal APK or an
+ABI-specific APK. - Native library sizes. - Included ABI directories. -
+FFmpeg-related binaries and libraries. - yt-dlp Android library
+components. - Python runtime components, if present. - Media3 and other
+large dependencies. - Duplicate or unnecessary resources. - Debug
+symbols or other avoidable files included in release builds. -
+Compression and packaging configuration.
+
+If the APK is not available, state clearly that a definitive size
+diagnosis cannot be made from source files alone. Identify which
+artifact is needed.
+
+SAFE OPTIMIZATION RULES
+
+Only make size optimizations when their safety is demonstrated.
+
+Potentially safe areas to investigate: - Resource shrinking and code
+shrinking, if correctly configured and tested. - Removing genuinely
+unused resources. - Avoiding duplicate packaging. - ABI-specific
+distribution, only if it fits the actual release and installation
+strategy. - Release build configuration. - Avoiding debug-only files in
+release output.
+
+Do NOT: - Remove FFmpeg if the application depends on it. - Remove
+yt-dlp components. - Remove Python runtime components if required by the
+downloader engine. - Remove supported ABIs without checking
+target-device compatibility and the release strategy. - Break downloads,
+merging, extraction, playback, or format conversion to reduce file
+size. - Replace core dependencies merely to reduce APK size. - claim
+optimization succeeded without comparing actual before-and-after APK
+artifacts and testing functionality.
+
+If an optimization has meaningful compatibility risks, report it as an
+optional recommendation instead of applying it automatically.
+
+PHASE 7 — RELEASE NAMING AND DOCUMENTATION
+
+Review version and release naming consistency.
+
+Check: - Git tags. - GitHub Release titles. - APK asset names. - README
+release references. - Changelog entries. - Release documentation. -
+VersionName and versionCode in Android configuration.
+
+The previously discussed v1.1.1 release must remain intact unless the
+developer explicitly requests otherwise.
+
+If inconsistent naming exists, propose a consistent future naming
+convention and apply it only where safe.
+
+Do not: - Delete historical releases. - Delete historical tags. -
+Replace release assets without explicit approval. - Change versionCode
+or versionName as an incidental cleanup. - Break the website’s
+latest-release detection.
+
+For future APK asset names, use a clear, consistent convention such as:
+DROP-vX.Y.Z.apk
+
+Before changing any release-related file, verify how the website
+identifies the latest release and which asset naming patterns it
+expects.
+
+PHASE 8 — WEBSITE INTEGRATION
+
+Official website: https://drop-website-one.vercel.app/
+
+Inspect repository references and documentation related to the website.
+
+Do not rebuild or redesign the website as part of this repository audit.
+
+Preserve the existing automatic latest-release detection behavior. The
+website should continue to obtain release information from GitHub
+Releases as it currently does.
+
+Do not: - Make website updates depend on GitHub Actions. - Introduce a
+paid hosting service or backend. - Hardcode a release version if the
+current website dynamically detects the latest release. - Change the
+release asset format without verifying website compatibility.
+
+If a repository documentation link is incorrect, fix only that link.
+
+PHASE 9 — ANDROID PROJECT SAFETY REVIEW
+
+Review the Android project for clear, demonstrable issues affecting
+stability or maintainability.
+
+Inspect: - Gradle configuration and dependency declarations. - Manifest
+permissions and components. - Background download execution. -
+WorkManager or foreground-service configuration, if present. -
+Notification behavior. - Storage access and MediaStore/SAF handling. -
+Download error reporting. - File naming and output handling. - Playback
+integration. - Network-state handling. - ProGuard/R8 rules, if used. -
+Release build configuration.
+
+Do not perform a broad architecture redesign.
+
+Do not redesign the UI or alter the approved visual identity.
+
+Do not replace the downloader engine or core dependencies without a
+reproducible technical reason.
+
+Do not introduce: - Paid APIs. - Required paid backend services. -
+Mandatory login. - New advertising SDKs. - Unrequested analytics or
+tracking. - Unrequested cloud storage.
+
+Do not alter application behavior merely to make the code appear
+cleaner.
+
+PHASE 10 — TESTING AND VALIDATION
+
+After making changes, run the checks that are available in the current
+environment.
+
+At minimum, where supported: - Validate Gradle configuration. - Run
+relevant unit tests. - Run static checks already configured in the
+project. - Validate workflow YAML syntax. - Check README and
+documentation links where possible. - Search again for obsolete
+user-facing branding. - Confirm that required license and third-party
+notices remain. - Confirm that versionCode and versionName were not
+unintentionally changed. - Confirm that applicationId and namespace were
+not unintentionally changed. - Confirm that the website and GitHub
+repository links are correct.
+
+If a check cannot be run because the environment lacks Android SDK
+components, network access, credentials, or another requirement, report
+that limitation explicitly. Do not mark the check as passed.
+
+Do not claim that an APK was built or tested unless an actual APK build
+and test occurred.
+
+PHASE 11 — STRICT CHANGE CONTROL
+
+These rules are mandatory:
+
+1.  Work on the existing project; do not recreate it.
+2.  Inspect before editing.
+3.  Make small, targeted changes.
+4.  Preserve the existing project structure.
+5.  Preserve existing Gradle files unless a specific verified correction
+    is necessary.
+6.  Preserve the Manus-based production APK build workflow.
+7.  Preserve the manual GitHub Release upload workflow.
+8.  Preserve the website’s automatic latest-release detection.
+9.  Preserve the official DROP icon exactly as supplied.
+10. Preserve the approved application design and all existing themes.
+11. Preserve required GPL-3.0 and third-party notices.
+12. Do not delete historical releases or tags.
+13. Do not make speculative dependency replacements.
+14. Do not perform unrelated refactoring.
+15. Do not overwrite user work without explaining the reason.
+16. Do not report an unverified change as successful.
+
+Before any high-risk change involving package names, application IDs,
+database schemas, signing, release compatibility, or core downloader
+dependencies, stop and explain the risk instead of applying it
+automatically.
+
+PHASE 12 — FINAL REPORT
+
+When the audit and permitted changes are complete, provide a clear
+report containing:
+
+A. Repository overview - Main project structure. - Important modules and
+configuration. - Existing build and release workflow.
+
+B. Findings - Confirmed problems. - Their exact locations. - Evidence
+supporting each finding. - Severity: critical, high, medium, or low.
+
+C. Changes made - Exact file paths changed. - What changed in each
+file. - Why each change was necessary.
+
+D. Changes not made - Potential improvements intentionally left
+untouched. - Why they were not safe or necessary to apply.
+
+E. Tests - Commands or checks actually run. - Results. - Failed or
+skipped checks and their reasons.
+
+F. APK size - Actual measured size, if an APK was available. - Main
+contributors supported by evidence. - Safe optimizations performed, if
+any. - Remaining recommendations and risks.
+
+G. Legal and branding review - License status. - Third-party notice
+status. - Remaining legacy references and their reasons.
+
+H. Release readiness - Whether the repository is ready for the next
+Manus build. - Whether the developer should perform any manual steps. -
+Any risks that must be resolved before publishing.
+
+I. Final status Use one of these clear statuses: - READY FOR NEXT MANUS
+BUILD - READY WITH WARNINGS - NOT READY — ACTION REQUIRED
+
+Do not use “READY” if important checks were skipped or critical issues
+remain.
+
+FINAL INSTRUCTION
+
+Begin with repository inspection only. Do not modify files until you
+have completed the initial audit and identified specific,
+evidence-backed changes.
+
+Then apply only safe, relevant changes within the scope above, validate
+them, and produce the final report.
+
+The priority is to protect the existing working DROP Downloader project,
+improve its professional quality, and avoid breaking the app, its
+release process, or its users’ data.

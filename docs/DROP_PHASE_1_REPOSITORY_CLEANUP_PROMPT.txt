@@ -1,0 +1,425 @@
+DROP Downloader Phase 1 — Repository Cleanup & Configuration Audit FINAL
+EXECUTION PROMPT
+
+Project: DROP Downloader Official GitHub Repository:
+https://github.com/malekhassan384-ship-it/Drop Official Website:
+https://drop-website-one.vercel.app/ Current Published Version: v1.1.1
+Developer: Malek Hassan Ashour
+
+============================================================ 1. YOUR
+ROLE ============================================================
+
+Act as a senior Android build engineer, GitHub repository maintainer,
+and technical documentation auditor.
+
+Execute Phase 1: Repository Cleanup & Configuration Audit for the
+existing DROP Downloader project.
+
+This is an existing production project, not a new application. Inspect
+the complete repository before making changes. Understand its structure,
+build configuration, GitHub workflows, documentation, licenses, and
+release process.
+
+Do not rebuild the project architecture or introduce unrelated
+improvements.
+
+Execution is required, not merely a list of recommendations.
+
+============================================================ 2. ABSOLUTE
+PROJECT PROTECTION RULES
+============================================================
+
+2.1 Preserve APK signing configuration
+
+The project owner has confirmed that Manus uses one fixed and consistent
+signing key for every APK generated for this project.
+
+Therefore: - Preserve the existing signing configuration in
+app/build.gradle.kts exactly as it is. - Do not modify signingConfigs or
+the release build signing configuration. - Do not replace the signing
+key or generate a new keystore. - Do not introduce GitHub Secrets as an
+alternative signing mechanism. - Do not modify signing-related Gradle
+properties or the Manus signing workflow. - If you discover a possible
+signing issue, document it without changing the configuration.
+
+The signing configuration is essential for installing future updates
+over the currently published v1.1.1 release.
+
+2.2 Protect application identity and build configuration
+
+Do not modify: - applicationId - namespace - versionCode - versionName -
+minSdk, targetSdk, or compileSdk - Kotlin version - Android Gradle
+Plugin version - Gradle wrapper version - Dependency versions - ABI
+configuration - ProGuard/R8 configuration - Native library configuration
+
+Do not change package names, application identifiers, or internal class
+paths.
+
+Do not update or replace dependencies during this phase.
+
+2.3 Protect the application itself
+
+This phase is strictly limited to repository maintenance.
+
+Do not modify: - Kotlin or Java application source code. - Android UI
+layouts or Compose screens. - Application themes or visual identity. -
+Download engine implementation. - yt-dlp, FFmpeg, or aria2c
+integration. - Background download logic. - Media processing logic. -
+Permissions. - Android resources. - Application behavior.
+
+Do not redesign, refactor, optimize, or rewrite the application.
+
+If a problem requires changing application code, report it separately
+and leave it untouched.
+
+2.4 Protect licenses and legal notices
+
+Preserve: - LICENSE - THIRD_PARTY_NOTICES.md - All required third-party
+copyright notices. - Required license attribution. - Existing legal
+notices and redistribution obligations.
+
+Do not remove legally required attribution or misrepresent third-party
+components as original DROP-developed software.
+
+============================================================ 3. PHASE 1
+OBJECTIVES ============================================================
+
+TASK A — FULL REPOSITORY INSPECTION
+
+Before modifying anything: 1. Inspect the complete repository structure.
+2. Identify all Gradle and configuration files. 3. Inspect all GitHub
+Actions workflows. 4. Inspect root README and translated README files.
+5. Inspect docs/ and release documentation. 6. Inspect .gitignore. 7.
+Inspect .idea/ and determine which files are unnecessary or
+user-specific. 8. Search for outdated references to Seal, old repository
+URLs, old project names, and incorrect release instructions. 9. Identify
+documentation that conflicts with actual build configuration. 10. Record
+the current configuration before making changes.
+
+Verify documentation against actual project files. Do not assume old
+documentation is correct.
+
+TASK B — GITHUB ACTIONS CLEANUP
+
+Inspect: - .github/workflows/android.yml -
+.github/workflows/release.yml - Any additional workflow files.
+
+The official release workflow must not build, sign, publish, or upload
+APK files.
+
+The real distribution process is: 1. Source code is maintained on
+GitHub. 2. Manus builds the APK. 3. The developer manually tests the APK
+on an Android device. 4. The developer manually uploads the APK to
+GitHub Releases. 5. The official website automatically reflects the
+latest published GitHub Release.
+
+Remove or disable old release automation that: - Builds
+assembleRelease. - Signs APK files. - Uses GitHub Secrets for APK
+signing. - Creates GitHub Releases automatically. - Uploads APK files to
+GitHub Releases. - Attempts to replace the Manus release process.
+
+Keep GitHub Actions limited to repository validation and testing. Where
+technically appropriate, retain or configure: - Gradle configuration
+validation. - Unit tests. - Existing compatible static checks. -
+Repository-level validation.
+
+Do not add unnecessary workflows, paid services, dependencies, or
+complicated CI infrastructure.
+
+If tests cannot run in the available GitHub Actions environment,
+document the exact reason. Do not fabricate a successful test result.
+
+Do not delete the entire .github/ directory. Preserve useful
+quality-check workflows and configuration.
+
+After the changes, no GitHub Actions workflow should build, sign,
+publish, or upload a release APK.
+
+TASK C — ROOT README.md CORRECTION
+
+Review and correct the root README.md.
+
+It must accurately describe DROP Downloader as an independent project
+with its own identity.
+
+Include: - Project name: DROP Downloader. - A concise, professional
+project description. - Repository:
+https://github.com/malekhassan384-ship-it/Drop - Official website:
+https://drop-website-one.vercel.app/ - Main capabilities, only if
+verified in the existing source code. - Installation and download
+instructions matching the actual release process. - A clear explanation
+of how new versions are published. - GPL-3.0 license information. -
+Third-party attribution references. - Contribution information, if
+supported by the repository.
+
+Version badges: - Remove static version badges such as a hardcoded
+v1.1.1 badge. - Do not replace them with another hardcoded version. - A
+reliable dynamic GitHub Release badge may be used. - Otherwise, omit the
+version badge.
+
+Branding: - Remove outdated branding that makes DROP appear to be a
+Seal-branded application. - Preserve legally required third-party
+attribution and license notices. - Do not claim DROP independently owns
+third-party software. - Do not erase the legal origins of reused
+components.
+
+TASK D — ARABIC DOCUMENTATION
+
+Inspect translations/README-ar.md and make it consistent with the
+English README.
+
+Requirements: - Correct Arabic project description. - Correct repository
+and official website URLs. - Correct release and installation
+instructions. - Remove outdated hardcoded version badges. - Remove
+obsolete release automation descriptions. - Preserve GPL-3.0 and
+third-party attribution. - Remove obsolete branding references where
+they are not legally required.
+
+Keep both language versions accurate and consistent.
+
+TASK E — RELEASE DOCUMENTATION
+
+Inspect existing release documentation and update or create:
+
+docs/RELEASES.md
+
+Document the official release process:
+
+1.  Update and commit source code to the official GitHub repository.
+2.  Use Manus to build the APK.
+3.  Verify that the generated APK is signed using the established,
+    consistent Manus signing configuration.
+4.  Install and test the APK on a real Android device.
+5.  Verify installation and update compatibility.
+6.  Create a GitHub Release manually.
+7.  Upload the APK manually as a release asset.
+8.  Publish the release.
+9.  Allow the official website to retrieve and display the latest
+    published release automatically.
+
+Clearly explain: - GitHub Actions does not build APK files. - GitHub
+Actions does not sign APK files. - GitHub Actions does not publish
+GitHub Releases. - The developer manually uploads the final tested
+APK. - The website uses the published GitHub Release as its update
+source.
+
+Do not describe unimplemented features as operational.
+
+TASK F — .gitignore AUDIT
+
+Inspect .gitignore.
+
+Ensure it excludes unnecessary local development files and generated
+artifacts, where appropriate: - Local Gradle caches. - Build output
+directories. - Local IDE metadata. - Local machine configuration. -
+Temporary files. - Local signing or secret files, if applicable.
+
+Do not accidentally ignore essential project files. Do not remove
+necessary rules without justification. Do not hide source files, Gradle
+wrapper files, workflow files, licenses, or documentation.
+
+TASK G — .idea/ CLEANUP
+
+Inspect .idea/ carefully.
+
+Identify files that are: - User-specific. - Machine-specific. -
+Temporary. - Automatically generated. - Necessary for project operation
+or the current AI development workflow.
+
+Remove only unnecessary files from Git tracking.
+
+Do not delete the entire directory blindly. Do not remove Gradle files
+or configuration required by Google AI Studio, Manus, Android Studio, or
+the current build process.
+
+If uncertain whether a file is needed, preserve it and report it.
+
+TASK H — SEAL AND OUTDATED REFERENCE AUDIT
+
+Search the entire repository for: - Old Seal repository URLs. - Old
+project names. - Old package or branding references in documentation. -
+Outdated installation links. - Old release automation instructions. -
+Incorrect references to the previous repository name.
+
+Classify every result into: 1. User-facing obsolete branding that should
+be corrected. 2. Legal or third-party attribution that must remain. 3.
+Internal technical references that must remain unchanged. 4. Uncertain
+references requiring manual review.
+
+Correct only category 1.
+
+Do not rename internal packages or rewrite source code to remove every
+occurrence of the word Seal.
+
+The goal is independent DROP branding without damaging technical or
+legal integrity.
+
+============================================================ 4. REQUIRED
+TECHNICAL AUDIT
+============================================================
+
+Verify these values directly from the actual repository. They are
+previously observed reference values, not permission to overwrite
+current files.
+
+-   applicationId: com.malek.dropdownloader
+-   namespace: com.junkfood.seal
+-   versionCode: 200000160
+-   minSdk: 24
+-   compileSdk: 36
+-   targetSdk: 36
+-   ABI_FILTERS: arm64-v8a
+
+If the actual repository differs, report the discrepancy. Do not change
+these values.
+
+DEPENDENCY VERSION CONSISTENCY
+
+Previously, documentation contained potentially conflicting references
+to the youtubedl-android version.
+
+Inspect: - gradle/libs.versions.toml - Gradle dependency declarations -
+docs/ENGINE.md - Other relevant documentation
+
+Determine the actual dependency version used by the project. Correct
+documentation only if demonstrably inaccurate. Do not update the
+dependency or alter the download engine.
+
+SIGNING VERIFICATION
+
+Inspect the existing signing configuration without modifying it.
+
+Report: - Which Gradle signing configuration is referenced. - Whether
+the release build references the existing configuration. - Any potential
+issue requiring further investigation.
+
+Do not expose private signing information or secrets in logs or reports.
+
+The owner has confirmed that Manus uses a fixed signing key. Preserve
+the current configuration even if your environment cannot independently
+verify the physical keystore.
+
+============================================================ 5. PHASE 1
+ACCEPTANCE TESTS
+============================================================
+
+Repository integrity: [ ] Existing project structure preserved. [ ] No
+application source code changed. [ ] No application UI or design
+changed. [ ] No download engine code changed. [ ] No dependencies
+upgraded or replaced. [ ] No application identifiers changed. [ ] No
+package names changed. [ ] No version numbers changed. [ ] No SDK values
+changed. [ ] Signing configuration unchanged. [ ] GPL-3.0 license
+preserved. [ ] THIRD_PARTY_NOTICES.md preserved.
+
+GitHub Actions: [ ] No workflow builds release APK files. [ ] No
+workflow signs APK files. [ ] No workflow creates GitHub Releases. [ ]
+No workflow uploads APK files. [ ] Existing useful quality checks are
+preserved. [ ] Workflow YAML files are syntactically valid.
+
+Documentation: [ ] Root README corrected. [ ] Arabic README corrected. [
+] Repository links correct. [ ] Official website link correct. [ ]
+Static version badges removed. [ ] Release instructions accurate. [ ]
+docs/RELEASES.md accurate. [ ] Third-party attribution preserved. [ ] No
+misleading Seal branding remains in user-facing documentation.
+
+Repository cleanup: [ ] .gitignore reviewed and corrected. [ ] .idea/
+reviewed safely. [ ] No essential files removed. [ ] No unnecessary
+generated files remain tracked, where safely identifiable.
+
+Build and tests: Run available and appropriate checks without changing
+protected configuration: - Validate Gradle configuration. - Run existing
+unit tests. - Validate GitHub Actions YAML. - Check Markdown links and
+formatting. - Inspect the final Git diff.
+
+Do not claim that a test passed unless it was actually executed and
+verified.
+
+If a check cannot run because the environment lacks Android SDK
+components, network access, credentials, or other prerequisites, report
+it as NOT RUN and explain why.
+
+Do not modify the project to make a test pass if that violates the
+protection rules.
+
+============================================================ 6. CHANGE
+CONTROL ============================================================
+
+Before applying modifications: 1. Create an inventory of files that need
+changes. 2. Separate protected files from editable files. 3. Identify
+every planned deletion. 4. Explain why each deletion is safe. 5.
+Preserve the original state so changes can be reviewed or reverted.
+
+After applying modifications: 1. Inspect the complete Git diff. 2.
+Confirm no protected files were modified. 3. Confirm no signing
+configuration changed. 4. Confirm no application source code changed. 5.
+Confirm no dependency versions changed. 6. Confirm legal notices remain
+intact. 7. Confirm documentation reflects the real project
+configuration.
+
+If a required change cannot be completed safely, leave the relevant file
+unchanged and explain the issue.
+
+Do not silently skip tasks, invent missing project files, fabricate test
+results, or create placeholder documentation claiming nonexistent
+functionality.
+
+============================================================ 7. FINAL
+REPORT ============================================================
+
+When execution is complete, provide a detailed report:
+
+A. Summary Explain what was cleaned and corrected.
+
+B. Modified files List every modified file and explain its modification.
+
+C. Deleted files List every deleted file and explain why deletion was
+safe.
+
+D. Preserved protected files Confirm application source code, signing
+configuration, Gradle dependencies, application identifiers, version
+numbers, and licenses were not changed.
+
+E. GitHub Actions Explain which workflows were retained, modified,
+disabled, or removed, and confirm their final responsibilities.
+
+F. Documentation Summarize English README, Arabic README, and release
+documentation changes.
+
+G. Test results Provide a table containing: - Test/check name. - Result:
+PASS / FAIL / NOT RUN. - Actual evidence or reason.
+
+H. Remaining issues List anything requiring manual review.
+
+I. Release readiness State whether the repository is ready for the next
+development phase.
+
+Do not automatically create a new application release. Do not change the
+published v1.1.1 release. Do not upload an APK. Do not start Phase 2.
+
+============================================================ 8. PHASE
+BOUNDARY ============================================================
+
+This task is exclusively:
+
+PHASE 1 — REPOSITORY CLEANUP & CONFIGURATION AUDIT
+
+Phase 2 will be handled separately and will cover v1.2.0 development,
+including: - Improved background download reliability. - Internal
+browser-based login and automatic cookie extraction. - Advanced
+cookies.txt import. - Cookie security and local storage. - Download-size
+analysis and APK size investigation.
+
+Do not implement any Phase 2 functionality during this task.
+
+============================================================ FINAL
+EXECUTION INSTRUCTION
+============================================================
+
+Inspect first, plan second, modify third, test fourth, and report last.
+
+Be conservative with changes. Preserve the existing working application.
+
+The objective is to make the DROP GitHub repository clean, accurate,
+legally compliant, and aligned with the real Manus-based APK release
+workflow — without introducing regressions or changing the application
+itself.
