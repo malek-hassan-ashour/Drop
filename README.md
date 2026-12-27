@@ -187,7 +187,7 @@ Kotlin, Jetpack Compose and Material 3, Coroutines, Room, AndroidX Media3, WorkM
 app/           Android app: UI, download engine, database, player
 buildSrc/      build helpers and version catalog
 color/         shared color tokens
-docs/          engine, FAQ, installation and release notes
+docs/          engine, FAQ, installation, release notes, design and planning documents
 fastlane/      store listing metadata
 translations/  translated README
 ```
@@ -198,6 +198,8 @@ translations/  translated README
 - [Installation](docs/INSTALLATION.md)
 - [FAQ](docs/FAQ.md)
 - [Release and verification notes](docs/RELEASES.md)
+- [Design guide (PDF, Arabic)](docs/DROP_DESIGN_GUIDE.pdf): the screens, colours, type scale, spacing and contrast behind the interface
+- [Master engineering prompt](docs/DROP_MASTER_ENGINEERING_PROMPT.txt), [repository audit prompt](docs/DROP_REPOSITORY_AUDIT_PROMPT.txt), [Phase 1 cleanup prompt](docs/DROP_PHASE_1_REPOSITORY_CLEANUP_PROMPT.txt) and [Phase 2 v1.2.0 development plan](docs/DROP_PHASE_2_V1.2.0_DEVELOPMENT_PLAN.txt): the engineering brief and the audit and planning documents behind the current build
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
