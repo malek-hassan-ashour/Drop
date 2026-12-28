@@ -4,7 +4,7 @@
 
 # DROP
 
-**A native Android downloader for video and audio, built with Kotlin and Jetpack Compose.**
+**DROP is a free, open-source Android video downloader and audio downloader for anyone who wants to download videos from YouTube and the other sites yt-dlp supports, straight to the phone.** It is a yt-dlp Android app with FFmpeg and aria2c built in, so extraction, merging and conversion all happen on the device: no account, no ads, no backend, no telemetry.
 
 [![Latest release](https://img.shields.io/github/v/release/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/malek-hassan-ashour/Drop/total?style=flat&logo=github&logoColor=white&color=A6E900)](https://github.com/malek-hassan-ashour/Drop/releases)
@@ -17,7 +17,7 @@
 
 </div>
 
-## Download
+## Download the DROP APK
 
 [![Latest release](https://img.shields.io/github/v/release/malek-hassan-ashour/Drop?style=flat&logo=github&logoColor=white&color=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest)
 
@@ -37,7 +37,7 @@ Direct APK download: **<https://github.com/malek-hassan-ashour/Drop/releases/lat
 
 ---
 
-## Overview
+## Overview: an open-source Android video downloader
 
 DROP is a media downloader for Android that runs entirely on the device. yt-dlp resolves media from hundreds of sites, FFmpeg merges and converts it, aria2c handles multi-connection transfers, and AndroidX Media3 plays the result back inside the app. There is no account, no backend, and no telemetry.
 
@@ -47,7 +47,7 @@ Application ID: `com.malek.dropdownloader`
 >
 > This project is not Seal and is not affiliated with the Seal maintainers. It is a fork of [Seal](https://github.com/JunkFood02/Seal) (Copyright JunkFood02 and contributors, GPL-3.0), modified by Malek Hassan Ashour starting December 2026. Changes include a new application identity and package name (`com.malek.dropdownloader`), a redesigned interface and theme system, an in-app updater, scheduled downloads with reboot persistence, an integrated Media3 audio and video player, a library with favorites and statistics, local backup and restore, and cookie management. The upstream download engine, Room schema and preferences architecture are reused. DROP is distributed under the same license, GPL-3.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Features
+## What DROP downloads: video, audio, playlists and subtitles
 
 **Downloading**
 
@@ -84,7 +84,7 @@ Application ID: `com.malek.dropdownloader`
 - Material 3, light and dark, with several themes including Lemon and Black & Lime.
 - Translated into more than 50 languages.
 
-## Engine
+## How DROP downloads video and audio: yt-dlp, FFmpeg and aria2c
 
 | Component | Role |
 | --- | --- |
@@ -144,7 +144,7 @@ Screenshots taken on a physical Android device, in both built-in themes. No mock
 
 </div>
 
-## Install
+## Install DROP on Android
 
 [![Download DROP](https://img.shields.io/badge/Download-APK-A6E900?style=for-the-badge&logo=android&logoColor=151813)](https://github.com/malek-hassan-ashour/Drop/releases/latest/download/DROP.apk)
 
@@ -154,7 +154,7 @@ Every release is compiled by GitHub Actions from the tagged source and signed wi
 
 Requirements: Android 7.0 or newer. Android will ask you to allow installing from unknown sources the first time.
 
-## Build from source
+## Build DROP from source
 
 Requirements: JDK 21, Android SDK with compileSdk 36, and the Gradle wrapper included here.
 
@@ -204,6 +204,44 @@ translations/  translated README
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Code of conduct](CODE_OF_CONDUCT.md)
+
+## Frequently asked questions
+
+### What is DROP?
+
+DROP is a native Android app, written in Kotlin and Jetpack Compose, that downloads video and audio from the sites yt-dlp supports. yt-dlp resolves the stream, FFmpeg merges and converts it, aria2c can speed the transfer up, and Media3 plays the result inside the app. It is a fork of Seal under the same GPL-3.0 license, with a new package name (`com.malek.dropdownloader`), a redesigned interface, scheduled downloads, an in-app updater, a library and a built-in player.
+
+### Is DROP free?
+
+Yes. DROP is free to download and free to use: no price, no account, no ads, no in-app purchases and no subscription. It is free software under GPL-3.0, so the whole source is in this repository and you can build it yourself.
+
+### Which sites can DROP download from?
+
+Any site that yt-dlp supports, because yt-dlp is the engine inside the app. yt-dlp keeps the list of supported sites and it is the authority: <https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md>. DROP does not keep a list of its own, so when a site changes its streams, update the engine in Settings and try again.
+
+### Does DROP need root?
+
+No. DROP installs like any other Android app: no root, no ADB, no system modification. It saves into the phone's shared Downloads folder and publishes files through Android's MediaStore on Android 10 and newer; on a removable SD card it writes through Android's own folder picker.
+
+### Where does DROP save downloads?
+
+By default into the phone's public Downloads folder, in a `Drop` subfolder, so the files show up in the Files app and in gallery apps. The folder and the audio and video subfolders can be changed in Settings, under the download directory options.
+
+### Is DROP safe?
+
+DROP is open source under GPL-3.0, so you can read everything it does. Extraction, merging, conversion and playback all run on the phone: there is no backend, no account and no telemetry, and the app ships no ad or analytics SDKs. Every release APK is built by GitHub Actions from the tagged source, signed with the DROP release key and published with a `.sha256` checksum, and the in-app updater checks the SHA-256 and the signing certificate before it hands an APK to Android. Its network use is limited to the sites you download from, the engine update and the update check against GitHub Releases.
+
+### Why is the APK so large?
+
+The release APK is about 146 MB because the whole engine travels inside it: yt-dlp with its Python runtime, FFmpeg and aria2c, packaged as native libraries for the phone's CPU and stored uncompressed so they can run without being unpacked first. Nothing has to be downloaded before the first download works, and the current release is built for `arm64-v8a`, the architecture of current Android phones.
+
+### Is there a Windows version?
+
+No. DROP is Android only, from Android 7.0 (API 24) to Android 16 (API 36). This repository contains the Android app, and there is no desktop build.
+
+### Is DROP an APK downloader?
+
+No. DROP downloads video and audio, not other apps' APKs. The APK you download is DROP itself, from [GitHub Releases](https://github.com/malek-hassan-ashour/Drop/releases/latest), and that link always serves the newest version.
 
 ## License and credits
 
